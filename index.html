@@ -8,206 +8,464 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: App-Store style — header + search, segment tabs, featured banner, app grid; detail sheet; full-screen player. */
-:root{
-  --bg:#F5F6F8; --surface:#FFFFFF; --ink:#111318; --muted:#646B78; --line:#E3E6EB;
-  --accent:#0A6CFF; --accent-soft:#E6F0FF; --scrim:rgba(10,12,16,.5);
-  --shadow:0 1px 2px rgba(17,19,24,.06),0 8px 24px -12px rgba(17,19,24,.25);
-  --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0C0D10; --surface:#17191E; --ink:#EEF0F4; --muted:#949AA6; --line:#272A31;
-  --accent:#4C94FF; --accent-soft:#16233A; --scrim:rgba(0,0,0,.65);
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -12px rgba(0,0,0,.8); color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+/* VOICE: App Store của Apple — gọn, nhiều khoảng thở, chữ đậm lớn, nội dung là ngôi sao.
+   IDEA: một quầy App Store thu nhỏ cho game HTML của bạn bè: Hôm nay / Game / Tiện ích.
+   PICTURE: banner biên tập lớn tô bằng màu riêng của từng app, icon nổi khối.
+   COLOUR+TYPE: nền #F5F5F7 / đen, xanh Apple #0071E3; chữ hệ thống Apple, dự phòng Be Vietnam Pro.
+   LAYOUT: máy tính = thanh bên kính nổi; điện thoại = tab bar kính nổi ở đáy. Kính chỉ ở lớp điều khiển. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F5F5F7,#000);--surface:light-dark(#fff,#1C1C1E);--ink:light-dark(#1D1D1F,#F5F5F7);
+  --muted:light-dark(#6E6E73,#98989D);--line:light-dark(#D2D2D7,#38383A);--fill:light-dark(#E8E8ED,#2C2C2E);
+  --accent:light-dark(#0066CC,#2997FF);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Be Vietnam Pro",system-ui,"Segoe UI",Roboto,sans-serif;
+  --lg-a:.04;--lg-blur:.5px;--lg-sat:1.6;--lg-ink:#1D1D1F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1100px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right)) 64px max(16px,env(safe-area-inset-left))}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:light-dark(.5,.35);
+  background:radial-gradient(40vw 40vw at 8% 12%,#7b3fe455,transparent 70%),radial-gradient(36vw 36vw at 0% 85%,#2b7fd644,transparent 70%)}
 
-header{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0A6CFF,#8B5CF6);display:grid;place-items:center;color:#fff;box-shadow:var(--shadow)}
-.logo svg{width:24px;height:24px}
-h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
-.addbtn{text-decoration:none;order:2}
-.search{order:3;flex:1 1 100%;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px}
-@media (min-width:700px){.search{order:2;flex:1 1 280px;max-width:420px;margin-left:auto}.addbtn{order:3}}
-.search svg{width:18px;height:18px;color:var(--muted);flex:none}
-.search input{border:0;background:transparent;outline:none;padding:11px 0;width:100%;min-width:0}
+/* ---- Liquid Glass (skill liquid-glass-html, mức trong suốt cao nhất) ---- */
+.lg-glass,.lg-frost{background:rgba(255,255,255,var(--lg-a));color:var(--lg-ink);
+  border-style:solid;border-width:.65px .5px;border-color:transparent;
+  box-shadow:inset 0 .65px 0 rgba(255,255,255,.55),inset 0 -.65px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.14);
+  -webkit-backdrop-filter:blur(calc(var(--lg-blur) + 6px)) saturate(var(--lg-sat));
+  backdrop-filter:blur(calc(var(--lg-blur) + 6px)) saturate(var(--lg-sat))}
+html.lg-on .lg-glass.lg{-webkit-backdrop-filter:var(--lgf) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.05);
+  backdrop-filter:var(--lgf) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.05)}
+.lg-frost{-webkit-backdrop-filter:blur(calc(var(--lg-blur) + 14px)) saturate(1.3);backdrop-filter:blur(calc(var(--lg-blur) + 14px)) saturate(1.3)}
+html[data-scene="dark"] :is(.lg-glass,.lg-frost){color:#fff}
+.on-color.lg-glass{color:#fff}
+@media (prefers-reduced-transparency:reduce){.lg-glass,.lg-frost{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--surface)}}
 
-.tabs{display:inline-flex;background:var(--line);border-radius:11px;padding:3px;gap:2px;margin-bottom:24px}
-.tab{border:0;background:transparent;padding:7px 16px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
-.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+/* ---- Khung ---- */
+.app{display:flex;gap:24px;max-width:1440px;margin:0 auto;padding:12px}
+.side{position:sticky;top:12px;align-self:flex-start;flex:none;width:250px;height:calc(100vh - 24px);border-radius:26px;padding:20px 14px;display:flex;flex-direction:column;gap:18px;
+  background:light-dark(rgba(255,255,255,.55),rgba(40,40,44,.5))}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-weight:700;font-size:20px;letter-spacing:-.02em;color:inherit;text-decoration:none}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(160deg,#1AA0FF,#0060DF);display:grid;place-items:center;color:#fff;flex:none}
+.logo svg{width:19px;height:19px}
+.search{display:flex;align-items:center;gap:8px;background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));border-radius:12px;padding:0 12px}
+.search svg{width:17px;height:17px;color:var(--muted);flex:none}
+.search input{border:0;background:transparent;outline:none;padding:10px 0;width:100%;font-size:16px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:10px 12px;border-radius:12px;cursor:pointer;font-weight:500;text-align:left;min-height:44px}
+.nav button svg{width:22px;height:22px;color:var(--accent)}
+.nav button[aria-current=true]{background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12));font-weight:600}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 4px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:11px 20px;font-weight:600;text-decoration:none;cursor:pointer;min-height:44px;background:var(--accent);color:#fff}
+.small{font-size:13px;color:var(--muted);text-align:center}
+main{flex:1;min-width:0;padding:28px 44px 80px}
 
-.featured{position:relative;overflow:hidden;border-radius:20px;padding:26px;margin-bottom:32px;color:#fff;display:flex;gap:20px;align-items:center;cursor:pointer;border:0;width:100%;text-align:left;box-shadow:var(--shadow)}
-.featured .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
-.featured>*{position:relative}
-.featured .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-.featured h2{margin:4px 0 6px;font-size:clamp(22px,4vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
-.featured p{margin:0;opacity:.9;max-width:52ch}
-.featured .icon{width:96px;height:96px;font-size:38px;flex:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-@media (max-width:520px){.featured{flex-direction:column;align-items:flex-start;padding:20px}.featured .icon{width:72px;height:72px;font-size:28px}}
+/* ---- Tab bar điện thoại ---- */
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.78)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+.tabbar,.mtop{display:none}
+@media (max-width:860px){
+  .side{display:none}.app{padding:0}main{padding:8px 16px 120px}
+  .tabbar{display:flex;position:fixed;z-index:30;left:50%;transform:translateX(-50%);transition:transform .5s var(--spring);touch-action:none;bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));height:64px;border-radius:32px;padding:6px;gap:2px}
+  .tabbar button{position:relative;z-index:1;flex:1;border:0;background:transparent;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:600;cursor:pointer;color:inherit;opacity:.75}
+  .tabbar button svg{width:24px;height:24px}
+  .tabbar button[aria-current=true]{opacity:1;color:var(--accent)}
+  .tabbar.press{transform:translateX(-50%) scale(.95);transition-duration:.18s;transition-timing-function:ease-out}
+  .tabbar .ind{position:absolute;left:0;top:6px;bottom:6px;width:0;border-radius:26px;pointer-events:none;z-index:0;transition:scale .4s var(--spring)}
+  html .tabbar:not(.drag) .ind.lg-glass{background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.14));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-color:transparent}
+  .tabbar.drag .ind{z-index:2;scale:1.08 1.16}
+  .tabbar.drag button{transition:color .15s,opacity .15s}
+  .tabbar.drag button[data-hover]{opacity:1;color:var(--accent)}
+  .tabbar button.pop svg{animation:pop .55s var(--spring)}
+  body[data-view=search] .mtop{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding-top:max(16px,env(safe-area-inset-top))}
+  body[data-view=search] .mtop h1{margin:0}
+  body[data-view=search] #view .dh{display:none}
+  .mtop .search{flex:1}
+}
 
-.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
-.section-head h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
-.section-head span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 24px}
-@media (max-width:400px){.grid{grid-template-columns:1fr}}
-.row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
-.row .info{flex:1;min-width:0;cursor:pointer}
-.row .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .sub{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.icon{width:64px;height:64px;border-radius:22%;flex:none;display:grid;place-items:center;overflow:hidden;color:#fff;font-weight:800;font-size:24px;letter-spacing:-.03em;cursor:pointer;border:0;padding:0}
+/* ---- Nội dung ---- */
+.date{color:var(--muted);font-size:14px;font-weight:600;margin:16px 0 0}
+h1{margin:0 0 24px;font-size:clamp(32px,4vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.sec{margin:0 0 44px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sh h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.015em}
+.sh .ctl{display:flex;gap:8px;align-items:center}
+.sh .all{border:0;background:none;color:var(--accent);font-weight:500;cursor:pointer;padding:10px 4px}
+.shelf{--gut:0px;display:grid;grid-auto-flow:column;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px var(--gut) 12px;margin:0 calc(-1 * var(--gut));scroll-padding-inline:var(--gut)}
+@media (max-width:860px){.shelf{--gut:16px}}
+.shelf::-webkit-scrollbar{display:none}
+.shelf>*{scroll-snap-align:start}
+
+/* banner biên tập */
+.feat{grid-auto-columns:min(640px,86%)}
+.fcard{position:relative;border:0;border-radius:22px;overflow:hidden;color:#fff;text-align:left;padding:0;cursor:pointer;aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:flex-end}
+.fcard .bg{position:absolute;inset:0}
+.fcard .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.55))}
+.fcard .big{position:absolute;right:8%;top:12%;width:34%;height:auto;aspect-ratio:1;border-radius:22%;font-size:clamp(32px,6vw,64px);box-shadow:0 24px 50px rgba(0,0,0,.35);transform:rotate(-6deg)}
+.fcard .txt{position:relative;padding:22px 24px;display:flex;align-items:flex-end;gap:16px}
+.fcard .txt>div{flex:1}
+@media (max-width:600px){.fcard{aspect-ratio:4/5}.fcard .big{width:46%;right:50%;transform:translateX(50%) rotate(-6deg);top:14%}}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.fcard h3{margin:2px 0 4px;font-size:clamp(22px,2.6vw,30px);line-height:1.12;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.fcard p{margin:0;font-size:15px;opacity:.9;max-width:46ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.view{border-radius:999px;padding:9px 22px;font-weight:700;font-size:15px;flex:none;min-height:40px;display:grid;place-items:center}
+
+/* danh sách đánh số */
+.rail{position:relative}
+/* Kiểu App Store: trang kế ló ra một mẩu icon ở mép phải */
+.pages{grid-template-columns:repeat(var(--n),calc(100% + var(--gut) - 40px)) 24px;gap:16px}
+.pages>.pend{scroll-snap-align:none}
+.page{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,84px);align-content:start;gap:0 28px}
+.pg{position:absolute;z-index:2;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:opacity .2s}
+.pg svg{width:16px;height:16px}
+.pg.prev{left:-42px}.pg.next{right:-42px}
+.pg[disabled]{opacity:0;pointer-events:none}
+@media (max-width:860px){.pg{display:none}}
+@media (min-width:861px) and (hover:hover){.rail.hov .pg{opacity:0}.rail.hov:hover .pg:not([disabled]),.rail.hov .pg:focus-visible{opacity:1}}
+@media (max-width:600px){.page .get{padding:6px 16px}}
+.row{display:flex;align-items:center;gap:14px;cursor:pointer;width:100%}
+.row>.icon{margin:9px 0}
+.row .rb{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:12px;border-bottom:.5px solid var(--line)}
+.page .row:nth-child(3n) .rb{border-bottom:0}
+.row .n{min-width:14px;font-weight:600;font-size:17px;text-align:center;flex:none}
+.row .info{flex:1;min-width:0}
+.row b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:500;line-height:1.3}
+.row .info{align-self:center}
+.row span.s{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{width:64px;height:64px;border-radius:22.5%;flex:none;display:grid;place-items:center;overflow:hidden;color:#fff;font-weight:800;font-size:22px;letter-spacing:-.03em;border:.5px solid rgba(0,0,0,.08)}
 .icon img{width:100%;height:100%;object-fit:cover}
-.get{border:0;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;padding:6px 18px;border-radius:999px;cursor:pointer;flex:none}
-.get:hover{filter:brightness(.97)}
-.get.solid{background:var(--accent);color:#fff;padding:9px 26px;font-size:15px}
-.ghost{border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;padding:8px 18px;border-radius:999px;cursor:pointer;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.get{border:0;background:var(--fill);color:var(--accent);font-weight:700;font-size:15px;padding:6px 20px;border-radius:999px;cursor:pointer;flex:none;min-height:32px}
+.get:hover{filter:brightness(.96)}
 
-.empty,.error{border:2px dashed var(--line);border-radius:16px;padding:36px 20px;text-align:center;color:var(--muted)}
-.contrib{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
-.contrib b{display:block;font-size:16px}
-.contrib p{margin:2px 0 0;color:var(--muted);font-size:14px}
+/* thẻ kệ */
+.cards{grid-auto-columns:minmax(220px,250px)}
+.card{border:0;background:var(--surface);border-radius:18px;overflow:hidden;text-align:left;padding:0;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card .cv{height:140px;display:grid;place-items:center;position:relative}
+.card .cv .icon{width:76px;height:76px;font-size:26px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.card .meta{display:flex;align-items:center;gap:10px;padding:12px 14px 14px}
+.card .meta .info{flex:1;min-width:0}
+.card b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card span.s{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf.chips{grid-auto-columns:max-content;gap:10px;padding-bottom:4px}
+.chip{border:0;background:var(--surface);border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px}
+.chip i{width:10px;height:10px;border-radius:50%;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px}
+.empty{border:1.5px dashed var(--line);border-radius:18px;padding:36px 20px;text-align:center;color:var(--muted)}
+/* Tab Game / Tiện ích: mỗi thể loại một khối, mỗi trang 3 app (kiểu tab Games của App Store) */
+.pages.p3 .page{grid-template-rows:repeat(var(--r,3),84px)}
+.pages.p3 .page .row:last-child .rb{border-bottom:0}
+.pages.p3{--pw:calc((100% + var(--gut) - 40px - 32px) / 3);grid-template-columns:repeat(var(--n),var(--pw)) 24px}
+@media (max-width:1180px){.pages.p3{--pw:calc((100% + var(--gut) - 40px - 16px) / 2)}}
+@media (max-width:700px){.pages.p3{--pw:calc(100% + var(--gut) - 40px)}}
+.sec{scroll-margin-top:16px}
+.count{color:var(--muted);font-size:14px;font-weight:600;margin:-16px 0 18px}
+.chips .chip.on{background:var(--accent);color:#fff}
+/* Tìm kiếm */
+.sug{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:13px 0;border-bottom:.5px solid var(--line);color:var(--accent);font-size:18px;text-align:left;cursor:pointer}
+.sug svg{width:20px;height:20px;color:var(--muted);flex:none}
+.sugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.tile{border:0;border-radius:16px;min-height:96px;padding:14px 16px;color:#fff;font-weight:700;font-size:17px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;position:relative;overflow:hidden}
+.tile small{font-weight:500;font-size:13px;opacity:.85}
+.tile .icon{position:absolute;right:-10px;bottom:-12px;width:64px;height:64px;font-size:20px;transform:rotate(-12deg);box-shadow:0 8px 18px rgba(0,0,0,.25)}
 
-/* detail sheet */
-.scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.contrib{border-radius:22px;background:var(--surface);padding:28px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.contrib h2{margin:0;font-size:22px;letter-spacing:-.015em}
+.contrib p{margin:4px 0 0;color:var(--muted);max-width:56ch}
+.ghost{border:0;background:var(--fill);color:var(--accent);font-weight:600;padding:11px 20px;border-radius:999px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+footer{margin-top:44px;padding-top:18px;border-top:.5px solid var(--line);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{color:var(--muted)}
+
+/* sheet + player */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:640px){.scrim{align-items:center}}
-.sheet{background:var(--surface);width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
-@media (min-width:640px){.sheet{border-radius:20px}}
-.sheet .top{display:flex;gap:16px;align-items:center}
-.sheet .icon{width:96px;height:96px;font-size:36px;cursor:default}
-.sheet h2{margin:0;font-size:22px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-.sheet .sub{color:var(--muted);font-size:14px}
-.sheet .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.sheet .cover{width:100%;border-radius:14px;margin-top:18px;display:block;aspect-ratio:16/9;object-fit:cover;background:var(--line)}
-.sheet .desc{margin:16px 0 0;white-space:pre-line}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-top:1px solid var(--line);padding-top:14px;text-align:center}
-.facts div{font-size:12px;color:var(--muted);min-width:0}
-.facts b{display:block;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.close{position:sticky;top:0;float:right;border:0;background:var(--line);width:32px;height:32px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.sheet{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:28px 28px 0 0;padding:24px 24px calc(24px + env(safe-area-inset-bottom));
+  background:light-dark(rgba(255,255,255,.82),rgba(30,30,32,.82));color:var(--ink)}
+@media (min-width:640px){.sheet{border-radius:28px}}
+.close{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--ink)}
 .close svg{width:16px;height:16px}
-
-/* player */
-.player{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
-.pbar{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--line)}
-.pbar .t{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pbar .icon{width:30px;height:30px;font-size:13px;border-radius:8px;cursor:default}
+.sheet .top{display:flex;gap:16px;align-items:center;padding-right:40px}
+.sheet .icon{width:108px;height:108px;font-size:38px}
+.sheet h2{margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.sheet .s{color:var(--muted);font-size:14px}
+.sheet .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sheet .desc{margin:18px 0 0;white-space:pre-line}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;border-top:.5px solid var(--line);padding-top:14px;text-align:center}
+.facts div{font-size:12px;color:var(--muted)}
+.facts b{display:block;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
 .player iframe{flex:1;width:100%;border:0;background:#fff}
-@media (max-width:480px){.pbar .ghost span{display:none}}
+.pbar{flex:none;display:flex;align-items:center;gap:10px;background:#111;color:#fff;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top))}
+.pbar .t{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar .icon{width:30px;height:30px;font-size:12px;border-radius:8px}
+.pbar a{color:#fff;font-size:14px;text-decoration:none;padding:10px 6px;flex:none}
+.pback{flex:none;height:40px;border-radius:22px;padding:0 16px 0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#fff}
+.pback svg{width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){.tabbar,.tabbar .ind{transition:none!important}.tabbar button.pop svg{animation:none}}
+@media (prefers-reduced-motion:no-preference){.shelf{scroll-behavior:smooth}.sheet{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(24px);opacity:0}}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.5 12a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8L4 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></div>
-      <h1>Web Store</h1>
+<div class="ambient" aria-hidden="true"></div>
+<div class="app">
+  <aside class="side lg-frost" aria-label="Điều hướng">
+    <a class="brand" href="#"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.5 12a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8L4 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>Web Store</a>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm"></label>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">
+      <a class="cta" href="submit.html">+ Gửi app</a>
+      <div class="small">Game và tiện ích HTML do bạn bè đóng góp</div>
     </div>
-    <a class="get addbtn" href="submit.html">+ Gửi app</a>
-    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Tìm game, tiện ích…" aria-label="Tìm kiếm"></label>
-  </header>
-
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-type="all" aria-selected="true">Tất cả</button>
-    <button class="tab" role="tab" data-type="game" aria-selected="false">Game</button>
-    <button class="tab" role="tab" data-type="tool" aria-selected="false">Tiện ích</button>
-  </div>
-
-  <main id="main"></main>
-
-  <section class="contrib">
-    <div><b>Có game hay tiện ích muốn chia sẻ?</b><p>Kéo thả thư mục app vào trang gửi app. Không cần tài khoản GitHub, chỉ cần mã mời.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="get solid" href="submit.html" style="text-decoration:none">Gửi app</a>
-      <a class="ghost" id="contribLink" href="CONTRIBUTING.md" target="_blank" rel="noopener">Hướng dẫn</a>
-    </div>
-  </section>
+  </aside>
+  <main>
+    <div class="mtop"><h1>Tìm kiếm</h1><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q2" type="search" placeholder="Game, tiện ích, thể loại…" aria-label="Tìm kiếm"></label></div>
+    <div id="view"></div>
+    <section class="contrib">
+      <div><h2>Có game hay tiện ích muốn chia sẻ?</h2><p>Kéo thả thư mục app vào trang gửi app. Không cần tài khoản GitHub, chỉ cần mã mời.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="cta" href="submit.html">Gửi app</a><a class="ghost" id="contribLink" href="CONTRIBUTING.md" target="_blank" rel="noopener">Hướng dẫn</a></div>
+    </section>
+    <footer><span>Web Store · Mở là chơi, không cần cài đặt.</span><span><a href="submit.html">Gửi app</a> · <a href="CONTRIBUTING.md">Hướng dẫn đóng góp</a></span></footer>
+  </main>
 </div>
+<nav class="tabbar lg-glass" id="tabbar" aria-label="Điều hướng"></nav>
 
 <script>
+{
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const TYPE = { game: "Game", tool: "Tiện ích" };
-let APPS = [], filter = "all", query = "";
+const TYPE = { game: "Trò chơi", tool: "Tiện ích" };
+const ICONS = {
+  today: '<path d="M4 5h16v14H4z" rx="3"/><path d="M4 10h16"/>',
+  game: '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="13.5" r=".6" fill="currentColor"/>',
+  tool: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'
+};
+const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const TABS = [["today","Hôm nay"],["game","Trò chơi"],["tool","Tiện ích"]];
+let APPS = [], tab = "today", query = "";
 
-// Link "Hướng dẫn đóng góp" trỏ thẳng tới repo khi chạy trên <user>.github.io/<repo>/
 const gh = location.hostname.match(/^([^.]+)\.github\.io$/i);
-if (gh) {
-  const repo = location.pathname.split("/").filter(Boolean)[0] || `${gh[1]}.github.io`;
-  $("#contribLink").href = `https://github.com/${gh[1]}/${repo}/blob/main/CONTRIBUTING.md`;
-}
+if (gh) { const repo = location.pathname.split("/").filter(Boolean)[0] || `${gh[1]}.github.io`; $("#contribLink").href = `https://github.com/${gh[1]}/${repo}/blob/main/CONTRIBUTING.md`; }
 
 function hue(str){ let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
-function tint(a){ return a.color || `hsl(${hue(a.id)} 65% 50%)`; }
+const tint = a => /^#[0-9a-f]{3,8}$/i.test(a.color || "") ? a.color : `hsl(${hue(a.id)} 65% 50%)`;
 function initials(t){ const w = t.replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/); return ((w[0]?.[0] || "?") + (w[1]?.[0] || "")).toUpperCase(); }
-function iconHTML(a, tag = "div", attrs = ""){
-  const bg = `background:linear-gradient(140deg,${tint(a)},color-mix(in srgb,${tint(a)} 60%,#000))`;
-  return `<${tag} class="icon" style="${bg}" ${attrs}>${a.icon ? `<img src="${esc(a.icon)}" alt="" loading="lazy">` : esc(initials(a.title))}</${tag}>`;
-}
-const sub = a => [a.category || TYPE[a.type], a.author && "bởi " + a.author].filter(Boolean).join(" · ");
+const short = t => t.split(/\s[·\-–]\s/)[0];
+const bgOf = a => `background:linear-gradient(150deg,${tint(a)},color-mix(in srgb,${tint(a)} 55%,#000))`;
+const icon = (a, cls = "") => `<span class="icon ${cls}" style="${bgOf(a)}">${a.icon ? `<img src="${esc(a.icon)}" alt="" loading="lazy">` : esc(initials(short(a.title)))}</span>`;
+const sub = a => a.category || TYPE[a.type];
 const date = t => t ? new Date(t).toLocaleDateString("vi-VN") : "—";
+const byNew = (x, y) => (y.updated || y.added || 0) - (x.updated || x.added || 0) || (y.added || 0) - (x.added || 0) || x.title.localeCompare(y.title, "vi");
+// Ngày đăng = lần đầu app được thêm vào repo; mới nhất -> cũ nhất
+const byAdded = (x, y) => (y.added || y.updated || 0) - (x.added || x.updated || 0) || x.title.localeCompare(y.title, "vi");
+const MAXG = 10;
 
-function visible(){
+const TB = $("#tabbar");
+TB.innerHTML = `<span class="ind lg-glass" aria-hidden="true"></span>` + TABS.map(([k, l]) => `<button data-tab="${k}">${svg(k)}${l}</button>`).join("") + `<button data-tab="search">${svg("search")}Tìm kiếm</button>`;
+// Tab bar kiểu Apple Music: viên chọn chạy bằng lò xo thật (JS). Nảy quá đà ở mép thì bị ép bẹp vào thành,
+// không bao giờ lọt ra ngoài thanh. Rê ngón tay để kéo viên chọn thành thấu kính kính lỏng bẻ cong icon bên dưới.
+const IND = $(".ind", TB), PAD = 6, RM = matchMedia("(prefers-reduced-motion: reduce)");
+const S = { x: 0, w: 0, vx: 0, vw: 0, tx: 0, tw: 0, raf: 0, last: 0, ready: false, drag: false };
+function drawInd(){
+  const W = TB.clientWidth, l = Math.max(PAD, S.x), r = Math.min(W - PAD, S.x + S.w);
+  const sy = 1 - Math.min(.12, Math.abs(S.vx) / 6000);
+  IND.style.width = Math.max(24, r - l) + "px";
+  // dùng thuộc tính translate riêng: không bị scale (lúc rê) nhân lên như khi gộp trong transform
+  IND.style.translate = `${Math.min(l, W - PAD - 24)}px 0`;
+  IND.style.transform = `scaleY(${sy.toFixed(3)})`;
+}
+function tick(now){
+  const dt = Math.min(.032, (now - (S.last || now)) / 1000) || .016; S.last = now;
+  const k = S.drag ? 900 : 420, c = S.drag ? 55 : 24;
+  S.vx += (k * (S.tx - S.x) - c * S.vx) * dt; S.x += S.vx * dt;
+  S.vw += (k * (S.tw - S.w) - c * S.vw) * dt; S.w += S.vw * dt;
+  drawInd();
+  if (!S.drag && Math.abs(S.tx - S.x) < .3 && Math.abs(S.vx) < 4 && Math.abs(S.tw - S.w) < .3) {
+    S.x = S.tx; S.w = S.tw; S.vx = S.vw = 0; drawInd(); S.raf = 0; S.last = 0; return;
+  }
+  S.raf = requestAnimationFrame(tick);
+}
+function springTo(x, w, instant){
+  S.tx = x; S.tw = w;
+  if (instant || !S.ready || RM.matches) { S.x = x; S.w = w; S.vx = S.vw = 0; S.ready = true; drawInd(); return; }
+  if (!S.raf) S.raf = requestAnimationFrame(tick);
+}
+function moveInd(anim = true){
+  const b = $("button[aria-current=true]", TB);
+  if (!b || !TB.offsetWidth) return;
+  springTo(b.offsetLeft, b.offsetWidth, !anim);
+}
+const tabAt = x => [...TB.querySelectorAll("button")].find(b => x >= b.offsetLeft && x < b.offsetLeft + b.offsetWidth);
+let down = null, hover = null;
+TB.addEventListener("pointerdown", e => {
+  if (!e.target.closest("button")) return;
+  TB.classList.add("press");
+  down = { id: e.pointerId, x0: e.clientX };
+});
+TB.addEventListener("pointermove", e => {
+  if (!down || e.pointerId !== down.id) return;
+  const box = TB.getBoundingClientRect(), px = e.clientX - box.left;
+  if (!S.drag) {
+    if (Math.abs(e.clientX - down.x0) < 8) return;
+    S.drag = true; TB.setPointerCapture(e.pointerId); TB.classList.remove("press"); TB.classList.add("drag");
+  }
+  S.tx = Math.max(PAD, Math.min(TB.clientWidth - PAD - S.w, px - S.w / 2));
+  if (!S.raf) S.raf = requestAnimationFrame(tick);
+  const h = tabAt(px);
+  if (h !== hover) {
+    hover?.removeAttribute("data-hover"); hover = h; h?.setAttribute("data-hover", "");
+    try { navigator.vibrate?.(6); } catch {}
+  }
+});
+function endDrag(e, commit){
+  TB.classList.remove("press");
+  if (!down || (e && e.pointerId !== down.id)) return;
+  down = null;
+  if (!S.drag) return;
+  S.drag = false; TB.classList.remove("drag");
+  const b = hover; hover?.removeAttribute("data-hover"); hover = null;
+  if (commit && b) {
+    if (b.getAttribute("aria-current") === "true") moveInd(); else b.click();
+  } else moveInd();
+}
+TB.addEventListener("pointerup", e => endDrag(e, true));
+TB.addEventListener("pointercancel", e => endDrag(e, false));
+TB.addEventListener("pointerleave", () => { if (!S.drag) TB.classList.remove("press"); });
+TB.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); });
+function nav(){
+  $("#nav").innerHTML = TABS.map(([k, l]) => `<button data-tab="${k}" aria-current="${tab === k}">${svg(k)}${l}</button>`).join("");
+  TB.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", tab === b.dataset.tab));
+  document.body.dataset.view = tab;
+  moveInd();
+}
+
+
+const rowHTML = (a, n) => `<div class="row" data-open="${esc(a.id)}" role="button" tabindex="0" aria-label="Xem ${esc(a.title)}">
+  ${icon(a)}<span class="rb">
+  <span class="info"><b>${esc(a.title)}</b><span class="s">${esc(sub(a))}${a.author ? " · " + esc(a.author) : ""}</span></span>
+  <button class="get" data-play="${esc(a.id)}">Mở</button></span></div>`;
+const cardHTML = a => `<div class="card" data-open="${esc(a.id)}" role="button" tabindex="0" aria-label="Xem ${esc(a.title)}">
+  <span class="cv" style="${bgOf(a)}">${a.cover ? `<img src="${esc(a.cover)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : icon(a)}</span>
+  <span class="meta"><span class="info"><b>${esc(short(a.title))}</b><span class="s">${esc(sub(a))}</span></span><button class="get" data-play="${esc(a.id)}">Mở</button></span></div>`;
+const head = (title, all) => `<div class="sh"><h2>${title}</h2>${all ? `<button class="all" data-tab="${all}">Xem tất cả</button>` : ""}</div>`;
+const ARW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="${d < 0 ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"}"/></svg>`;
+// Kệ có cặp nút tròn kính ‹ › ở hai cạnh; chỉ hiện khi nội dung tràn khỏi khung
+const rail = (id, cls, inner, mode = "pad") => `<div class="rail ${mode}">
+  <button class="pg prev lg-glass" data-rail="${id}" data-dir="-1" aria-label="Lùi" disabled>${ARW(-1)}</button>
+  <div class="shelf ${cls}" id="${id}">${inner}</div>
+  <button class="pg next lg-glass" data-rail="${id}" data-dir="1" aria-label="Tiếp" disabled>${ARW(1)}</button></div>`;
+
+// "Mới cập nhật": chia trang trọn vẹn (3 hàng × số cột vừa màn hình), không lộ số của trang kế
+const colsNow = () => innerWidth <= 700 ? 1 : innerWidth <= 1180 ? 2 : 3;
+let COLS = colsNow();
+function pages(list){
+  const per = COLS * 3, out = [];
+  for (let i = 0; i < list.length; i += per)
+    out.push(`<div class="page" style="grid-template-columns:repeat(${COLS},minmax(0,1fr))">${list.slice(i, i + per).map(a => rowHTML(a)).join("")}</div>`);
+  return out.join("") + `<span class="pend" aria-hidden="true"></span>`;
+}
+const pageStep = el => (el.children[0]?.offsetWidth || el.clientWidth) + 16;
+function pageIndex(el){ return Math.round(el.scrollLeft / pageStep(el)); }
+function syncRails(){
+  document.querySelectorAll(".rail").forEach(w => {
+    const el = $(".shelf", w), over = el.scrollWidth > el.clientWidth + 2;
+    $(".prev", w).disabled = !over || el.scrollLeft <= 2;
+    $(".next", w).disabled = !over || el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+  });
+}
+const railRO = new ResizeObserver(() => syncRails());
+function today(){
+  const all = [...APPS].sort(byNew);
+  const feats = all.filter(a => a.description).slice(0, 4);
+  const tags = ["Mới cập nhật", "Nổi bật", "Đáng thử", "Gợi ý"];
+  const games = all.filter(a => a.type === "game"), tools = all.filter(a => a.type === "tool");
+  const cats = [...new Set(APPS.map(a => a.category).filter(c => c && c !== "Tiện ích"))];
+  const d = new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" });
+  return `<p class="date">${esc(d.charAt(0).toUpperCase() + d.slice(1))}</p><h1>Hôm nay</h1>
+  ${feats.length ? `<section class="sec">${head("Biên tập chọn")}${rail("s-feat", "feat", feats.map((a, i) => `
+    <div class="fcard" data-open="${esc(a.id)}" role="button" tabindex="0" aria-label="Xem ${esc(a.title)}">
+      <span class="bg" style="${bgOf(a)}"></span>${icon(a, "big")}
+      <span class="txt"><div><span class="tag">${tags[i]} · ${esc(TYPE[a.type])}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}</p></div>
+      <button class="view lg-glass on-color" data-play="${esc(a.id)}">Mở</button></span></div>`).join(""), "big")}</section>` : ""}
+  <section class="sec">${head("Mới cập nhật")}${rail("s-rank", "pages", pages(all), "hov").replace('class="shelf pages"', `class="shelf pages" style="--n:${Math.ceil(all.length / (COLS * 3))}"`)}</section>
+  ${games.length ? `<section class="sec">${head("Game đáng chơi", "game")}${rail("s-game", "cards", games.map(cardHTML).join(""), "big over")}</section>` : ""}
+  ${cats.length ? `<section class="sec">${head("Theo thể loại")}${rail("s-cat", "chips", cats.map(c => { const a = APPS.find(x => x.category === c); return `<button class="chip" data-cat="${esc(c)}"><i style="background:${tint(a)}"></i>${esc(c)}</button>`; }).join(""), "hov")}</section>` : ""}
+  ${tools.length ? `<section class="sec">${head("Tiện ích", "tool")}${rail("s-tool", "cards", tools.map(cardHTML).join(""), "big over")}</section>` : ""}`;
+}
+
+const matches = (a, q) => [a.title, a.category, a.description, a.author, TYPE[a.type], a.type === "game" ? "game" : ""].join(" ").toLowerCase().includes(q);
+const OTHER = "Khác";
+function groups(list){
+  const m = new Map();
+  for (const a of list) { const k = a.category && a.category !== TYPE[a.type] && a.category !== "Game" ? a.category : OTHER; (m.get(k) || m.set(k, []).get(k)).push(a); }
+  return [...m].sort((x, y) => (x[0] === OTHER) - (y[0] === OTHER) || y[1].length - x[1].length || x[0].localeCompare(y[0], "vi"));
+}
+function pages3(list){
+  const out = [];
+  for (let i = 0; i < list.length; i += 3) out.push(`<div class="page">${list.slice(i, i + 3).map(a => rowHTML(a)).join("")}</div>`);
+  return out.join("") + `<span class="pend" aria-hidden="true"></span>`;
+}
+function catView(type){
+  const list = APPS.filter(a => a.type === type).sort(byAdded), gs = groups(list).map(([k, l]) => [k, l.slice(0, MAXG)]);
+  if (!list.length) return `<h1 style="margin-top:16px">${TYPE[type]}</h1><div class="empty">Chưa có ${TYPE[type].toLowerCase()} nào.</div><div style="height:44px"></div>`;
+  return `<h1 style="margin-top:16px">${TYPE[type]}</h1>
+  ${gs.length > 1 ? `<section class="sec" style="margin-bottom:28px">${rail("s-jump", "chips", gs.map(([k, l], i) => `<button class="chip" data-jump="g-${i}"><i style="background:${tint(l[0])}"></i>${esc(k)}</button>`).join(""), "hov")}</section>` : ""}
+  ${gs.map(([k, l], i) => `<section class="sec" id="g-${i}">${head(esc(k))}${rail(`s-g${i}`, "pages p3", pages3(l), "hov").replace('class="shelf pages p3"', `class="shelf pages p3" style="--n:${Math.ceil(l.length / 3)};--r:${Math.min(3, l.length)}"`)}</section>`).join("")}`;
+}
+function searchView(){
   const q = query.toLowerCase();
-  return APPS.filter(a => (filter === "all" || a.type === filter) &&
-    (!q || [a.title, a.category, a.description, a.author].join(" ").toLowerCase().includes(q)));
+  const top = `<h1 class="dh" style="margin-top:16px">Tìm kiếm</h1>`;
+  if (q) {
+    const list = APPS.filter(a => matches(a, q)).sort(byNew);
+    return top + `<p class="count" style="margin:${innerWidth > 860 ? "-16px" : "4px"} 0 14px">${list.length ? `${list.length} kết quả cho “${esc(query)}”` : ""}</p>
+      ${list.length ? `<div class="grid">${list.map(a => rowHTML(a)).join("")}</div>` : `<div class="empty">Không tìm thấy kết quả cho “${esc(query)}”.<br>Thử tên game, thể loại hoặc tên người làm.</div>`}<div style="height:44px"></div>`;
+  }
+  const cats = groups(APPS).filter(([k]) => k !== OTHER);
+  const sug = [...new Set([...cats.map(([k]) => k), ...[...APPS].sort(byNew).map(a => short(a.title))])].slice(0, 8);
+  return top + `<section class="sec" style="margin-top:8px">${head("Khám phá")}<div class="sugs">${sug.map(t => `<button class="sug" data-q="${esc(t)}">${svg("search")}${esc(t)}</button>`).join("")}</div></section>
+  <section class="sec">${head("Duyệt theo loại")}<div class="tiles">
+    ${[["game", APPS.filter(a => a.type === "game")], ["tool", APPS.filter(a => a.type === "tool")]].filter(([, l]) => l.length).map(([t, l]) => `<button class="tile" data-tab="${t}" style="${bgOf(l[0])}">${TYPE[t]}<small>${l.length} app</small>${icon(l[0])}</button>`).join("")}
+    ${cats.map(([k, l]) => `<button class="tile" data-q="${esc(k)}" style="${bgOf(l[0])}">${esc(k)}<small>${l.length} app</small>${icon(l[0])}</button>`).join("")}
+  </div></section>`;
 }
-
 function render(){
-  const list = visible(), main = $("#main");
-  if (!APPS.length) { main.innerHTML = `<div class="empty">Cửa hàng chưa có app nào. Hãy là người đầu tiên đóng góp!</div>`; return; }
-  const feat = !query && list[0];
-  const rest = feat ? list.slice(1) : list;
-  main.innerHTML = (feat ? `
-    <button class="featured" data-open="${esc(feat.id)}" style="background:linear-gradient(120deg,${tint(feat)},color-mix(in srgb,${tint(feat)} 45%,#000))">
-      ${feat.cover ? `<img class="bgimg" src="${esc(feat.cover)}" alt="">` : ""}
-      ${iconHTML(feat)}
-      <div><div class="eyebrow">Mới nhất · ${esc(TYPE[feat.type])}</div><h2>${esc(feat.title)}</h2><p>${esc(feat.description)}</p></div>
-    </button>` : "") + `
-    <div class="section-head"><h3>${query ? "Kết quả tìm kiếm" : filter === "all" ? "Tất cả ứng dụng" : TYPE[filter]}</h3><span>${list.length} app</span></div>
-    ${rest.length || feat ? `<div class="grid">${rest.map(a => `
-      <div class="row">
-        ${iconHTML(a, "button", `data-open="${esc(a.id)}" aria-label="Xem ${esc(a.title)}"`)}
-        <div class="info" data-open="${esc(a.id)}"><div class="name">${esc(a.title)}</div><div class="sub">${esc(sub(a))}</div></div>
-        <button class="get" data-play="${esc(a.id)}">Mở</button>
-      </div>`).join("")}</div>` : `<div class="empty">Không tìm thấy app phù hợp.</div>`}`;
+  nav();
+  if (!APPS.length) { $("#view").innerHTML = `<h1 style="margin-top:16px">Hôm nay</h1><div class="empty">Cửa hàng chưa có app nào. Hãy là người đầu tiên đóng góp!</div><div style="height:44px"></div>`; return; }
+  $("#view").innerHTML = tab === "search" ? searchView() : tab === "today" ? today() : catView(tab);
+  railRO.disconnect();
+  document.querySelectorAll(".rail .shelf").forEach(el => { el.addEventListener("scroll", syncRails, { passive: true }); railRO.observe(el); });
+  syncRails();
 }
+addEventListener("resize", () => { const c = colsNow(); if (c !== COLS) { COLS = c; if (APPS.length) render(); } else syncRails(); moveInd(false); });
 
 function showDetail(a){
   closeAll();
   const el = document.createElement("div");
   el.className = "scrim"; el.id = "sheet";
-  el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(a.title)}">
-    <button class="close" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-    <div class="top">${iconHTML(a)}<div style="min-width:0"><h2>${esc(a.title)}</h2><div class="sub">${esc(sub(a))}</div>
-      <div class="btns"><button class="get solid" data-play="${esc(a.id)}">Mở</button><a class="ghost" href="${esc(a.path)}" target="_blank" rel="noopener">Tab mới ↗</a></div></div></div>
-    ${a.cover ? `<img class="cover" src="${esc(a.cover)}" alt="Ảnh minh họa ${esc(a.title)}">` : ""}
+  el.innerHTML = `<div class="sheet lg-frost" role="dialog" aria-modal="true" aria-label="${esc(a.title)}">
+    <button class="close lg-glass" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="top">${icon(a)}<div><h2>${esc(a.title)}</h2><div class="s">${esc(sub(a))}</div>
+      <div class="btns"><button class="cta" data-play="${esc(a.id)}" style="padding:9px 28px">Mở</button><a class="ghost" href="${esc(a.path)}" target="_blank" rel="noopener">Tab mới ↗</a></div></div></div>
+    ${a.cover ? `<img src="${esc(a.cover)}" alt="" style="width:100%;border-radius:16px;margin-top:18px;aspect-ratio:16/9;object-fit:cover">` : ""}
     ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ""}
-    <div class="facts"><div><b>${esc(TYPE[a.type])}</b>Loại</div><div><b>${esc(a.author || "—")}</b>Tác giả</div><div><b>${date(a.updated || a.added)}</b>Cập nhật</div></div>
-  </div>`;
+    <div class="facts"><div><b>${esc(TYPE[a.type])}</b>Loại</div><div><b>${esc(a.author || "—")}</b>Tác giả</div><div><b>${date(a.updated || a.added)}</b>Cập nhật</div></div></div>`;
   el.addEventListener("click", e => { if (e.target === el || e.target.closest("[data-close]")) go(""); });
-  document.body.append(el); $(".get", el).focus();
+  document.body.append(el); $(".cta", el).focus();
 }
 
 function showPlayer(a){
   closeAll();
   const el = document.createElement("div");
   el.className = "player"; el.id = "player";
-  el.innerHTML = `<div class="pbar">
-      <button class="ghost" data-close aria-label="Quay lại">← <span>Cửa hàng</span></button>
-      ${iconHTML(a)}<div class="t">${esc(a.title)}</div>
-      <a class="ghost" href="${esc(a.path)}" target="_blank" rel="noopener">↗ <span>Tab mới</span></a></div>
+  el.innerHTML = `<div class="pbar"><button class="pback lg-glass on-color" data-close aria-label="Quay lại cửa hàng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 5-7 7 7 7"/></svg>Cửa hàng</button>${icon(a)}<span class="t">${esc(a.title)}</span><a href="${esc(a.path)}" target="_blank" rel="noopener">Tab mới ↗</a></div>
     <iframe src="${esc(a.path)}" title="${esc(a.title)}" allow="fullscreen; autoplay; clipboard-read; clipboard-write; gamepad" allowfullscreen></iframe>`;
   $("[data-close]", el).onclick = () => go("");
   document.body.append(el); document.body.style.overflow = "hidden";
   document.title = a.title + " · Web Store";
 }
-
 function closeAll(){ $("#sheet")?.remove(); $("#player")?.remove(); document.body.style.overflow = ""; document.title = "Web Store"; }
 
-// Định tuyến bằng hash: #/app/<id> (chi tiết), #/play/<id> (chạy) — link chia sẻ được, nút Back hoạt động
+// Định tuyến bằng hash: #/app/<id>, #/play/<id> — giữ như bản cũ
 function go(h){ location.hash = h; }
 function route(){
   const [, view, id] = location.hash.match(/^#\/(app|play)\/(.+)$/) || [];
@@ -216,26 +474,83 @@ function route(){
   view === "play" ? showPlayer(a) : showDetail(a);
 }
 
+function setQuery(v){ query = v; $("#q").value = v; $("#q2").value = v; if (v && tab !== "search") { tab = "search"; scrollTo({ top: 0 }); } render(); }
 document.addEventListener("click", e => {
-  const p = e.target.closest("[data-play]"), o = e.target.closest("[data-open]");
-  if (p) go("/play/" + p.dataset.play); else if (o) go("/app/" + o.dataset.open);
+  const p = e.target.closest("[data-play]"), o = e.target.closest("[data-open]"), t = e.target.closest("[data-tab]"),
+        c = e.target.closest("[data-cat]"), r = e.target.closest("[data-rail]");
+  if (r) {
+    const el = document.getElementById(r.dataset.rail), d = +r.dataset.dir;
+    if (el.classList.contains("pages")) { const i = Math.max(0, Math.min(el.querySelectorAll(".page").length - 1, pageIndex(el) + d)); el.scrollTo({ left: i * pageStep(el) }); }
+    else el.scrollBy({ left: el.clientWidth * .85 * d });
+    return;
+  }
+  if (p) { e.stopPropagation(); go("/play/" + p.dataset.play); }
+  else if (t) {
+    tab = t.dataset.tab; render(); scrollTo({ top: 0 });
+    if (tab === "search" && !query) (innerWidth > 860 ? $("#q") : $("#q2")).focus({ preventScroll: true });
+  }
+  else if (c) { setQuery(c.dataset.cat); scrollTo({ top: 0 }); }
+  else if (e.target.closest("[data-q]")) setQuery(e.target.closest("[data-q]").dataset.q);
+  else if (e.target.closest("[data-jump]")) document.getElementById(e.target.closest("[data-jump]").dataset.jump)?.scrollIntoView({ behavior: "smooth" });
+  else if (o) go("/app/" + o.dataset.open);
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet")) go(""); });
-document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
-  filter = t.dataset.type;
-  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
-  render();
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && ($("#sheet") || $("#player"))) go("");
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-open][role=button]")) { e.preventDefault(); go("/app/" + e.target.dataset.open); }
 });
-$("#q").addEventListener("input", e => { query = e.target.value.trim(); render(); });
+["#q", "#q2"].forEach(s => $(s).addEventListener("input", e => setQuery(e.target.value.trim())));
+$("#q").addEventListener("focus", () => { if (tab !== "search") { tab = "search"; render(); } });
 addEventListener("hashchange", route);
+
+// Kính: chữ trắng khi máy ở chế độ tối
+const mq = matchMedia("(prefers-color-scheme: dark)");
+const scene = () => { const t = document.documentElement.dataset.theme; document.documentElement.dataset.scene = (t ? t === "dark" : mq.matches) ? "dark" : "light"; };
+mq.addEventListener("change", scene); new MutationObserver(scene).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); scene();
 
 fetch("apps.json", { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { APPS = d.apps || []; render(); route(); })
   .catch(() => {
-    $("#main").innerHTML = `<div class="error">Không tải được danh sách app (apps.json).<br>
-      Nếu bạn đang mở file trực tiếp trên máy, hãy chạy thử bằng một web server, hoặc xem trên GitHub Pages.</div>`;
+    nav();
+    $("#view").innerHTML = `<h1 style="margin-top:16px">Hôm nay</h1><div class="empty">Không tải được danh sách app (apps.json).<br>
+      Nếu bạn đang mở file trực tiếp trên máy, hãy chạy thử bằng một web server, hoặc xem trên GitHub Pages.</div><div style="height:44px"></div>`;
   });
+
+// ---- Liquid Glass: khúc xạ thật trên Chromium (skill liquid-glass-html) ----
+(function(){
+  const ua=navigator.userAgent;
+  const ok=/Chrome\/|Chromium\/|Edg\//.test(ua)&&!/Firefox|FxiOS|CriOS|EdgiOS/.test(ua)&&window.CSS&&CSS.supports('backdrop-filter','url(#x)');
+  if(!ok)return;
+  const NS='http://www.w3.org/2000/svg',REFR=1.3,cache=new Map();let n=0;
+  const sv=document.createElementNS(NS,'svg');sv.setAttribute('aria-hidden','true');
+  sv.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  const defs=document.createElementNS(NS,'defs');sv.appendChild(defs);document.body.appendChild(sv);
+  document.documentElement.classList.add('lg-on');
+  function makeMap(w,h,r){const c=document.createElement('canvas');c.width=w;c.height=h;
+    const x2=c.getContext('2d'),img=x2.createImageData(w,h),d=img.data,hw=w/2,hh=h/2,m=Math.min(hw,hh);r=Math.min(r,m);
+    const band=Math.max(2,m*.3);
+    for(let y=0;y<h;y++){const py=y+.5-hh,qy=Math.abs(py)-(hh-r),sy=py<0?-1:1;
+      for(let x=0;x<w;x++){const px=x+.5-hw,qx=Math.abs(px)-(hw-r),sx=px<0?-1:1;
+        const ox=Math.max(qx,0),oy=Math.max(qy,0),ol=Math.hypot(ox,oy),sdf=ol+Math.min(Math.max(qx,qy),0)-r;
+        const i=(y*w+x)*4;let dx=0,dy=0;
+        if(sdf<0){let nx,ny;if(ol>0){nx=sx*ox/ol;ny=sy*oy/ol}else if(qx>qy){nx=sx;ny=0}else{nx=0;ny=sy}
+          let t=Math.max(0,1+sdf/band);t=t*t*(3-2*t);dx=-nx*t-px/hw*.18;dy=-ny*t-py/hh*.18;}
+        d[i]=Math.max(0,Math.min(255,128+dx*127));d[i+1]=Math.max(0,Math.min(255,128+dy*127));d[i+2]=128;d[i+3]=255;}}
+    x2.putImageData(img,0,0);return c.toDataURL();}
+  function filterFor(w,h,r){const key=w+'x'+h+'r'+r;if(cache.has(key))return cache.get(key);const id='lgf'+(++n);
+    const at=(e,o)=>{for(const k in o)e.setAttribute(k,o[k]);return e};
+    const f=at(document.createElementNS(NS,'filter'),{id,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse',x:0,y:0,width:w,height:h,'color-interpolation-filters':'sRGB'});
+    f.appendChild(at(document.createElementNS(NS,'feImage'),{href:makeMap(w,h,r),x:0,y:0,width:w,height:h,preserveAspectRatio:'none',result:'m'}));
+    f.appendChild(at(document.createElementNS(NS,'feDisplacementMap'),{in:'SourceGraphic',in2:'m',scale:(Math.min(Math.min(w,h)*.7,48)*REFR).toFixed(1),xChannelSelector:'R',yChannelSelector:'G'}));
+    defs.appendChild(f);cache.set(key,id);return id;}
+  function scan(){document.querySelectorAll('.lg-glass').forEach(el=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h||w>520||h>320)return;
+    const r=Math.min(Math.round(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0),Math.ceil(Math.min(w,h)/2));
+    const v='url(#'+filterFor(w,h,r)+')';if(el.style.getPropertyValue('--lgf')!==v)el.style.setProperty('--lgf',v);el.classList.add('lg');});}
+  let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(scan,120)};
+  new MutationObserver(later).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']});
+  addEventListener('resize',later);later();
+})();
+}
 </script>
 </body>
 </html>
