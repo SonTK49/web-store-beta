@@ -115,7 +115,7 @@ h1{margin:0 0 24px;font-size:clamp(32px,4vw,40px);line-height:1.1;font-weight:70
 .shelf>*{scroll-snap-align:start}
 
 /* banner biên tập */
-.feat{grid-auto-columns:min(640px,86%)}
+.feat{--pw:min(640px,calc(var(--W) - 2*var(--peek) - 2*var(--g)));--pw1:min(640px,calc(var(--W) - var(--gut) - var(--peek) - var(--g)))}
 .fcard{position:relative;border:0;border-radius:22px;overflow:hidden;color:#fff;text-align:left;padding:0;cursor:pointer;aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:flex-end}
 .fcard .bg{position:absolute;inset:0}
 .fcard .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.55))}
@@ -129,10 +129,13 @@ h1{margin:0 0 24px;font-size:clamp(32px,4vw,40px);line-height:1.1;font-weight:70
 .view{border-radius:999px;padding:9px 22px;font-weight:700;font-size:15px;flex:none;min-height:40px;display:grid;place-items:center}
 
 /* danh sách đánh số */
-.rail{position:relative}
+.rail{position:relative;container-type:inline-size}
 /* Kiểu App Store: trang kế ló ra một mẩu icon ở mép phải */
-.pages{grid-template-columns:repeat(var(--n),calc(100% + var(--gut) - 40px)) 24px;gap:16px}
-.pages>.pend{scroll-snap-align:none}
+.pages,.feat,.cards{--k:1;--g:16px;--peek:12px;--W:calc(100cqw + 2*var(--gut));gap:var(--g);
+  --pw:calc((var(--W) - 2*var(--peek) - 2*var(--g) - (var(--k) - 1)*var(--g)) / var(--k));
+  --pw1:calc((var(--W) - var(--gut) - var(--peek) - var(--g) - (var(--k) - 1)*var(--g)) / var(--k));
+  grid-template-columns:var(--pw1);grid-auto-columns:var(--pw);
+  scroll-padding-inline-start:calc(var(--peek) + var(--g));padding-right:calc(var(--peek) + var(--g))}
 .page{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,84px);align-content:start;gap:0 28px}
 .pg{position:absolute;z-index:2;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:opacity .2s}
 .pg svg{width:16px;height:16px}
@@ -156,35 +159,39 @@ h1{margin:0 0 24px;font-size:clamp(32px,4vw,40px);line-height:1.1;font-weight:70
 .get:hover{filter:brightness(.96)}
 
 /* thẻ kệ */
-.cards{grid-auto-columns:minmax(220px,250px)}
+.cards{--k:1}
+@media (min-width:520px){.cards{--k:2}}
 /* Màn ngang: thẻ tự giãn cho vừa khít bề ngang khối (không bị cắt mẩu ở mép phải) */
-@media (min-width:861px){.cards{--c:2;grid-auto-columns:calc((100% - 18px * (var(--c) - 1)) / var(--c))}}
-@media (min-width:1000px){.cards{--c:3}}
-@media (min-width:1360px){.cards{--c:4}.feat{grid-auto-columns:calc((100% - 18px) / 2)}}
-@media (min-width:1618px){.cards{--c:5}}
-@media (min-width:1876px){.cards{--c:6}}
-@media (min-width:2140px){.cards{--c:7}}
-.card{border:0;background:var(--surface);border-radius:18px;overflow:hidden;text-align:left;padding:0;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+@media (min-width:861px){.cards{--k:2}}
+@media (min-width:1000px){.cards{--k:3}}
+@media (min-width:1360px){.cards{--k:4}.feat{--g:18px;grid-template-columns:none;grid-auto-columns:calc((100% - 18px) / 2);scroll-padding-inline-start:0;padding-right:var(--gut)}}
+@media (min-width:1618px){.cards{--k:5}}
+@media (min-width:1876px){.cards{--k:6}}
+@media (min-width:2140px){.cards{--k:7}}
+.card{--c:var(--accent);border:0;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));border-radius:18px;overflow:hidden;text-align:left;padding:0;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .card .cv{height:140px;display:grid;place-items:center;position:relative}
 .card .cv .icon{width:76px;height:76px;font-size:26px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
-.card .meta{display:flex;align-items:center;gap:10px;padding:12px 14px 14px}
+.card .meta{display:flex;align-items:center;gap:10px;padding:12px 14px 14px;color:#fff;border-top:.5px solid rgba(255,255,255,.22);
+  background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.card .meta span.s{color:rgba(255,255,255,.78)}
+.card .meta .get{background:rgba(255,255,255,.24);color:#fff}
 .card .meta .info{flex:1;min-width:0}
 .card b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card span.s{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shelf.chips{grid-auto-columns:max-content;gap:10px;padding-bottom:4px}
-.chip{border:0;background:var(--surface);border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px}
-.chip i{width:10px;height:10px;border-radius:50%;display:block}
+.chip{--c:var(--accent);border:0;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px}
+.chip i{width:10px;height:10px;border-radius:50%;display:block;background:rgba(255,255,255,.9)!important}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px}
 .empty{border:1.5px dashed var(--line);border-radius:18px;padding:36px 20px;text-align:center;color:var(--muted)}
 /* Tab Game / Tiện ích: mỗi thể loại một khối, mỗi trang 3 app (kiểu tab Games của App Store) */
 .pages.p3 .page{grid-template-rows:repeat(var(--r,3),84px)}
 .pages.p3 .page .row:last-child .rb{border-bottom:0}
-.pages.p3{--pw:calc((100% + var(--gut) - 40px - 32px) / 3);grid-template-columns:repeat(var(--n),var(--pw)) 24px}
-@media (max-width:1180px){.pages.p3{--pw:calc((100% + var(--gut) - 40px - 16px) / 2)}}
-@media (max-width:700px){.pages.p3{--pw:calc(100% + var(--gut) - 40px)}}
+.pages.p3{--k:3}
+@media (max-width:1180px){.pages.p3{--k:2}}
+@media (max-width:700px){.pages.p3{--k:1}}
 .sec{scroll-margin-top:16px}
 .count{color:var(--muted);font-size:14px;font-weight:600;margin:-16px 0 18px}
-.chips .chip.on{background:var(--accent);color:#fff}
+.chips .chip.on{background:var(--accent);color:#fff;box-shadow:0 0 0 2px var(--accent),0 0 0 4px rgba(255,255,255,.55)}
 /* Tìm kiếm */
 .sug{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:13px 0;border-bottom:.5px solid var(--line);color:var(--accent);font-size:18px;text-align:left;cursor:pointer}
 .sug svg{width:20px;height:20px;color:var(--muted);flex:none}
@@ -202,7 +209,8 @@ footer{margin-top:44px;padding-top:18px;border-top:.5px solid var(--line);color:
 footer a{color:var(--muted)}
 
 /* sheet + player */
-.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+html.lock,html.lock body{overflow:hidden}
+.scrim{overscroll-behavior:contain;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:640px){.scrim{align-items:center}}
 .sheet{position:relative;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;border-radius:28px 28px 0 0;
   background:light-dark(rgba(255,255,255,.82),rgba(30,30,32,.82));color:var(--ink)}
@@ -214,7 +222,9 @@ footer a{color:var(--muted)}
 .sheet .icon{width:108px;height:108px;font-size:38px}
 .sheet h2{margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
 .sheet .s{color:var(--muted);font-size:14px}
-.sheet .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sheet .top>div{min-width:0;flex:1}
+.sheet .btns{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:8px;margin-top:12px}
+.sheet .btns>*{flex:0 0 auto;box-sizing:border-box;height:44px;padding:0 22px!important;white-space:nowrap}
 .sheet .desc{margin:18px 0 0;white-space:pre-line}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;border-top:.5px solid var(--line);padding-top:14px;text-align:center}
 .facts div{font-size:12px;color:var(--muted)}
@@ -370,8 +380,8 @@ const rowHTML = (a, n) => `<div class="row" data-open="${esc(a.id)}" role="butto
   ${icon(a)}<span class="rb">
   <span class="info"><b>${esc(a.title)}</b><span class="s">${esc(sub(a))}${a.author ? " · " + esc(a.author) : ""}</span></span>
   <button class="get" data-play="${esc(a.id)}">Mở</button></span></div>`;
-const cardHTML = a => `<div class="card" data-open="${esc(a.id)}" role="button" tabindex="0" aria-label="Xem ${esc(a.title)}">
-  <span class="cv" style="${bgOf(a)}">${a.cover ? `<img src="${esc(a.cover)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : icon(a)}</span>
+const cardHTML = a => `<div class="card" style="--c:${tint(a)}" data-open="${esc(a.id)}" role="button" tabindex="0" aria-label="Xem ${esc(a.title)}">
+  <span class="cv">${a.cover ? `<img src="${esc(a.cover)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : icon(a)}</span>
   <span class="meta"><span class="info"><b>${esc(short(a.title))}</b><span class="s">${esc(sub(a))}</span></span><button class="get" data-play="${esc(a.id)}">Mở</button></span></div>`;
 const head = (title, all) => `<div class="sh"><h2>${title}</h2>${all ? `<button class="all" data-tab="${all}">Xem tất cả</button>` : ""}</div>`;
 const ARW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="${d < 0 ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"}"/></svg>`;
@@ -388,10 +398,11 @@ function pages(list){
   const per = COLS * 3, out = [];
   for (let i = 0; i < list.length; i += per)
     out.push(`<div class="page" style="grid-template-columns:repeat(${COLS},minmax(0,1fr))">${list.slice(i, i + per).map(a => rowHTML(a)).join("")}</div>`);
-  return out.join("") + `<span class="pend" aria-hidden="true"></span>`;
+  return out.join("");
 }
-const pageStep = el => (el.children[0]?.offsetWidth || el.clientWidth) + 16;
-function pageIndex(el){ return Math.round(el.scrollLeft / pageStep(el)); }
+// vị trí cuộn của trang i: trang 0 sát trái, các trang sau cách mép trái 28px (lộ mẩu 12px của trang trước)
+const pgTarget = (el, i) => { const c = el.children[i]; return !c || i === 0 ? 0 : c.offsetLeft - el.offsetLeft - 28; };
+function pageIndex(el){ let b = 0, bd = 1e9; for (let i = 0; i < el.children.length; i++) { const d = Math.abs(pgTarget(el, i) - el.scrollLeft); if (d < bd) { bd = d; b = i; } } return b; }
 function syncRails(){
   document.querySelectorAll(".rail").forEach(w => {
     const el = $(".shelf", w), over = el.scrollWidth > el.clientWidth + 2;
@@ -415,7 +426,7 @@ function today(){
       <button class="view lg-glass on-color" data-play="${esc(a.id)}">Mở</button></span></div>`).join(""), "big")}</section>` : ""}
   <section class="sec">${head("Mới cập nhật")}${rail("s-rank", "pages", pages(all), "hov").replace('class="shelf pages"', `class="shelf pages" style="--n:${Math.ceil(all.length / (COLS * 3))}"`)}</section>
   ${games.length ? `<section class="sec">${head("Game đáng chơi", "game")}${rail("s-game", "cards", games.map(cardHTML).join(""), "big over")}</section>` : ""}
-  ${cats.length ? `<section class="sec">${head("Theo thể loại")}${rail("s-cat", "chips", cats.map(c => { const a = APPS.find(x => x.category === c); return `<button class="chip" data-cat="${esc(c)}"><i style="background:${tint(a)}"></i>${esc(c)}</button>`; }).join(""), "hov")}</section>` : ""}
+  ${cats.length ? `<section class="sec">${head("Theo thể loại")}${rail("s-cat", "chips", cats.map(c => { const a = APPS.find(x => x.category === c); return `<button class="chip" data-cat="${esc(c)}" style="--c:${tint(a)}"><i></i>${esc(c)}</button>`; }).join(""), "hov")}</section>` : ""}
   ${tools.length ? `<section class="sec">${head("Tiện ích", "tool")}${rail("s-tool", "cards", tools.map(cardHTML).join(""), "big over")}</section>` : ""}`;
 }
 
@@ -429,13 +440,13 @@ function groups(list){
 function pages3(list){
   const out = [];
   for (let i = 0; i < list.length; i += 3) out.push(`<div class="page">${list.slice(i, i + 3).map(a => rowHTML(a)).join("")}</div>`);
-  return out.join("") + `<span class="pend" aria-hidden="true"></span>`;
+  return out.join("");
 }
 function catView(type){
   const list = APPS.filter(a => a.type === type).sort(byAdded), gs = groups(list).map(([k, l]) => [k, l.slice(0, MAXG)]);
   if (!list.length) return `<h1 style="margin-top:16px">${TYPE[type]}</h1><div class="empty">Chưa có ${TYPE[type].toLowerCase()} nào.</div><div style="height:44px"></div>`;
   return `<h1 style="margin-top:16px">${TYPE[type]}</h1>
-  ${gs.length > 1 ? `<section class="sec" style="margin-bottom:28px">${rail("s-jump", "chips", gs.map(([k, l], i) => `<button class="chip" data-jump="g-${i}"><i style="background:${tint(l[0])}"></i>${esc(k)}</button>`).join(""), "hov")}</section>` : ""}
+  ${gs.length > 1 ? `<section class="sec" style="margin-bottom:28px">${rail("s-jump", "chips", gs.map(([k, l], i) => `<button class="chip" data-jump="g-${i}" style="--c:${tint(l[0])}"><i></i>${esc(k)}</button>`).join(""), "hov")}</section>` : ""}
   ${gs.map(([k, l], i) => `<section class="sec" id="g-${i}">${head(esc(k))}${rail(`s-g${i}`, "pages p3", pages3(l), "hov").replace('class="shelf pages p3"', `class="shelf pages p3" style="--n:${Math.ceil(l.length / 3)};--r:${Math.min(3, l.length)}"`)}</section>`).join("")}`;
 }
 function searchView(){
@@ -476,6 +487,9 @@ function showDetail(a){
     ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ""}
     <div class="facts"><div><b>${esc(TYPE[a.type])}</b>Loại</div><div><b>${esc(a.author || "—")}</b>Tác giả</div><div><b>${date(a.updated || a.added)}</b>Cập nhật</div></div></div></div>`;
   el.addEventListener("click", e => { if (e.target === el || e.target.closest("[data-close]")) go(""); });
+  document.documentElement.classList.add("lock");
+  const lockScroll = e => { const sb = e.target.closest?.(".sb"); if (sb && sb.scrollHeight > sb.clientHeight + 1) return; e.preventDefault(); };
+  el.addEventListener("wheel", lockScroll, { passive: false }); el.addEventListener("touchmove", lockScroll, { passive: false });
   document.body.append(el); $(".cta", el).focus();
 }
 
@@ -489,7 +503,7 @@ function showPlayer(a){
   document.body.append(el); document.body.style.overflow = "hidden";
   document.title = a.title + " · Web Store";
 }
-function closeAll(){ $("#sheet")?.remove(); $("#player")?.remove(); document.body.style.overflow = ""; document.title = "Web Store"; }
+function closeAll(){ document.documentElement.classList.remove("lock"); $("#sheet")?.remove(); $("#player")?.remove(); document.body.style.overflow = ""; document.title = "Web Store"; }
 
 // Định tuyến bằng hash: #/app/<id>, #/play/<id> — giữ như bản cũ
 // Mở popup: nhớ vị trí cuộn và app vừa nhấn. Đóng: bỏ hash bằng pushState (gán hash rỗng sẽ nhảy lên đầu trang).
@@ -517,7 +531,8 @@ document.addEventListener("click", e => {
         c = e.target.closest("[data-cat]"), r = e.target.closest("[data-rail]");
   if (r) {
     const el = document.getElementById(r.dataset.rail), d = +r.dataset.dir;
-    if (el.classList.contains("pages")) { const i = Math.max(0, Math.min(el.querySelectorAll(".page").length - 1, pageIndex(el) + d)); el.scrollTo({ left: i * pageStep(el) }); }
+    if (el.classList.contains("pages")) { const i = Math.max(0, Math.min(el.querySelectorAll(".page").length - 1, pageIndex(el) + d)); el.scrollTo({ left: pgTarget(el, i) }); }
+    else if (el.classList.contains("cards")) { const k = +getComputedStyle(el).getPropertyValue("--k") || 1, i = Math.max(0, Math.min(el.children.length - 1, pageIndex(el) + d * k)); el.scrollTo({ left: pgTarget(el, i) }); }
     else el.scrollBy({ left: el.clientWidth * .85 * d });
     return;
   }
