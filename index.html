@@ -18,9 +18,11 @@
   --muted:light-dark(#6E6E73,#98989D);--line:light-dark(#D2D2D7,#38383A);--fill:light-dark(#E8E8ED,#2C2C2E);
   --accent:light-dark(#0066CC,#2997FF);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Be Vietnam Pro",system-ui,"Segoe UI",Roboto,sans-serif;
-  --lg-a:.04;--lg-blur:.5px;--lg-sat:1.6;--lg-ink:#1D1D1F}
+  --lg-a:.04;--lg-blur:.5px;--lg-sat:1.6;--lg-ink:#1D1D1F;
+  --lg-ty:.478;--lg-tx:.147;--lg-by:.351;--lg-bx:.240}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 a{color:var(--accent)}
@@ -29,14 +31,24 @@ a{color:var(--accent)}
   background:radial-gradient(40vw 40vw at 8% 12%,#7b3fe455,transparent 70%),radial-gradient(36vw 36vw at 0% 85%,#2b7fd644,transparent 70%)}
 
 /* ---- Liquid Glass (skill liquid-glass-html, mức trong suốt cao nhất) ---- */
-.lg-glass,.lg-frost{background:rgba(255,255,255,var(--lg-a));color:var(--lg-ink);
-  border-style:solid;border-width:.65px .5px;border-color:transparent;
-  box-shadow:inset 0 .65px 0 rgba(255,255,255,.55),inset 0 -.65px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.14);
+:where(.lg-glass,.lg-frost){position:relative}
+.lg-glass,.lg-frost{--lg-r:16px;background:rgba(255,255,255,var(--lg-a));color:var(--lg-ink);
+  border:.65px solid transparent;
+  box-shadow:0 6px 18px rgba(0,0,0,.14);
   -webkit-backdrop-filter:blur(calc(var(--lg-blur) + 6px)) saturate(var(--lg-sat));
   backdrop-filter:blur(calc(var(--lg-blur) + 6px)) saturate(var(--lg-sat))}
 html.lg-on .lg-glass.lg{-webkit-backdrop-filter:var(--lgf) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.05);
   backdrop-filter:var(--lgf) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.05)}
 .lg-frost{-webkit-backdrop-filter:blur(calc(var(--lg-blur) + 14px)) saturate(1.3);backdrop-filter:blur(calc(var(--lg-blur) + 14px)) saturate(1.3)}
+/* 2 đường sáng: trên 65% cung bo, dưới 55% cung bo, tắt dần về 2 đầu */
+:is(.lg-glass,.lg-frost)::before,:is(.lg-glass,.lg-frost)::after{content:"";position:absolute;inset:-.65px;padding:.65px;
+  border-radius:inherit;pointer-events:none;
+  -webkit-mask:linear-gradient(90deg,transparent calc(var(--lg-r)*var(--fx)),#000 calc(var(--lg-r)*1.15),#000 calc(100% - var(--lg-r)*1.15),transparent calc(100% - var(--lg-r)*var(--fx))),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:source-in,xor;
+  mask:linear-gradient(90deg,transparent calc(var(--lg-r)*var(--fx)),#000 calc(var(--lg-r)*1.15),#000 calc(100% - var(--lg-r)*1.15),transparent calc(100% - var(--lg-r)*var(--fx))),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:intersect,exclude}
+:is(.lg-glass,.lg-frost)::before{--fx:var(--lg-tx);background:linear-gradient(180deg,rgba(255,255,255,.5) 0 calc(var(--lg-r)*var(--lg-ty)),transparent 0)}
+:is(.lg-glass,.lg-frost)::after{--fx:var(--lg-bx);background:linear-gradient(0deg,rgba(255,255,255,.25) 0 calc(var(--lg-r)*var(--lg-by)),transparent 0)}
 html[data-scene="dark"] :is(.lg-glass,.lg-frost){color:#fff}
 .on-color.lg-glass{color:#fff}
 @media (prefers-reduced-transparency:reduce){.lg-glass,.lg-frost{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--surface)}}
@@ -69,10 +81,13 @@ main{flex:1;min-width:0;padding:28px 44px 80px}
   .tabbar{display:flex;position:fixed;z-index:30;left:50%;transform:translateX(-50%);transition:transform .5s var(--spring);touch-action:none;bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));height:64px;border-radius:32px;padding:6px;gap:2px}
   .tabbar button{position:relative;z-index:1;flex:1;border:0;background:transparent;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:600;cursor:pointer;color:inherit;opacity:.75}
   .tabbar button svg{width:24px;height:24px}
+  .tabbar,.tabbar button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .tabbar button:focus:not(:focus-visible){outline:none}
   .tabbar button[aria-current=true]{opacity:1;color:var(--accent)}
   .tabbar.press{transform:translateX(-50%) scale(.95);transition-duration:.18s;transition-timing-function:ease-out}
   .tabbar .ind{position:absolute;left:0;top:6px;bottom:6px;width:0;border-radius:26px;pointer-events:none;z-index:0;transition:scale .4s var(--spring)}
   html .tabbar:not(.drag) .ind.lg-glass{background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.14));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-color:transparent}
+  html .tabbar:not(.drag) .ind.lg-glass::before,html .tabbar:not(.drag) .ind.lg-glass::after{display:none}
   .tabbar.drag .ind{z-index:2;scale:1.08 1.16}
   .tabbar.drag button{transition:color .15s,opacity .15s}
   .tabbar.drag button[data-hover]{opacity:1;color:var(--accent)}
@@ -179,9 +194,10 @@ footer a{color:var(--muted)}
 /* sheet + player */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:640px){.scrim{align-items:center}}
-.sheet{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:28px 28px 0 0;padding:24px 24px calc(24px + env(safe-area-inset-bottom));
+.sheet{position:relative;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;border-radius:28px 28px 0 0;
   background:light-dark(rgba(255,255,255,.82),rgba(30,30,32,.82));color:var(--ink)}
 @media (min-width:640px){.sheet{border-radius:28px}}
+.sheet .sb{min-height:0;overflow:hidden auto;overscroll-behavior:contain;border-radius:inherit;padding:24px 24px calc(24px + env(safe-area-inset-bottom))}
 .close{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--ink)}
 .close svg{width:16px;height:16px}
 .sheet .top{display:flex;gap:16px;align-items:center;padding-right:40px}
@@ -444,11 +460,11 @@ function showDetail(a){
   el.className = "scrim"; el.id = "sheet";
   el.innerHTML = `<div class="sheet lg-frost" role="dialog" aria-modal="true" aria-label="${esc(a.title)}">
     <button class="close lg-glass" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-    <div class="top">${icon(a)}<div><h2>${esc(a.title)}</h2><div class="s">${esc(sub(a))}</div>
+    <div class="sb"><div class="top">${icon(a)}<div><h2>${esc(a.title)}</h2><div class="s">${esc(sub(a))}</div>
       <div class="btns"><button class="cta" data-play="${esc(a.id)}" style="padding:9px 28px">Mở</button><a class="ghost" href="${esc(a.path)}" target="_blank" rel="noopener">Tab mới ↗</a></div></div></div>
     ${a.cover ? `<img src="${esc(a.cover)}" alt="" style="width:100%;border-radius:16px;margin-top:18px;aspect-ratio:16/9;object-fit:cover">` : ""}
     ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ""}
-    <div class="facts"><div><b>${esc(TYPE[a.type])}</b>Loại</div><div><b>${esc(a.author || "—")}</b>Tác giả</div><div><b>${date(a.updated || a.added)}</b>Cập nhật</div></div></div>`;
+    <div class="facts"><div><b>${esc(TYPE[a.type])}</b>Loại</div><div><b>${esc(a.author || "—")}</b>Tác giả</div><div><b>${date(a.updated || a.added)}</b>Cập nhật</div></div></div></div>`;
   el.addEventListener("click", e => { if (e.target === el || e.target.closest("[data-close]")) go(""); });
   document.body.append(el); $(".cta", el).focus();
 }
@@ -466,11 +482,22 @@ function showPlayer(a){
 function closeAll(){ $("#sheet")?.remove(); $("#player")?.remove(); document.body.style.overflow = ""; document.title = "Web Store"; }
 
 // Định tuyến bằng hash: #/app/<id>, #/play/<id> — giữ như bản cũ
-function go(h){ location.hash = h; }
+// Mở popup: nhớ vị trí cuộn và app vừa nhấn. Đóng: bỏ hash bằng pushState (gán hash rỗng sẽ nhảy lên đầu trang).
+let backY = null, backEl = null;
+function go(h){
+  if (h) {
+    if (!/^#\/(app|play)\//.test(location.hash)) { backY = scrollY; backEl = document.activeElement; }
+    location.hash = h;
+  } else { history.pushState(null, "", location.pathname + location.search); route(); }
+}
 function route(){
   const [, view, id] = location.hash.match(/^#\/(app|play)\/(.+)$/) || [];
   const a = id && APPS.find(x => x.id === decodeURIComponent(id));
-  if (!a) return closeAll();
+  if (!a) {
+    closeAll();
+    if (backY !== null) { scrollTo({ top: backY, behavior: "instant" }); backEl?.focus?.({ preventScroll: true }); backY = backEl = null; }
+    return;
+  }
   view === "play" ? showPlayer(a) : showDetail(a);
 }
 
@@ -518,6 +545,13 @@ fetch("apps.json", { cache: "no-cache" })
 
 // ---- Liquid Glass: khúc xạ thật trên Chromium (skill liquid-glass-html) ----
 (function(){
+  // --lg-r cho đường sáng viền: chạy trên mọi trình duyệt, cả .lg-frost
+  const setR=()=>document.querySelectorAll('.lg-glass,.lg-frost').forEach(el=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
+    const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,Math.min(w,h)/2)+'px';
+    if(el.style.getPropertyValue('--lg-r')!==r)el.style.setProperty('--lg-r',r);});
+  let tr=0;const laterR=()=>{clearTimeout(tr);tr=setTimeout(setR,120)};
+  new MutationObserver(laterR).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']});
+  addEventListener('resize',laterR);laterR();
   const ua=navigator.userAgent;
   const ok=/Chrome\/|Chromium\/|Edg\//.test(ua)&&!/Firefox|FxiOS|CriOS|EdgiOS/.test(ua)&&window.CSS&&CSS.supports('backdrop-filter','url(#x)');
   if(!ok)return;
