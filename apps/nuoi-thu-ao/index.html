@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2b2540">
+<title>Nuôi thú ảo</title>
+<style>
+:root{--bg:#2b2540;--ink:#fff7e8;--panel:#3a3356;--panel2:#4a4270;--acc:#ffd24a;--lcd:#b9c6a0;--lcdon:#22301c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{background:radial-gradient(ellipse at 50% 30%,#463d68 0%,#2b2540 60%,#1d1830 100%)}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+header{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;padding:8px 4px 2px}
+header h1{margin:0;font-size:18px;letter-spacing:.5px;font-weight:800}
+header h1 span{color:var(--acc)}
+#coins{font-size:14px;background:var(--panel);padding:4px 10px;border-radius:20px;font-weight:700}
+#stageWrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+#dev{position:absolute;width:300px;height:360px;transform-origin:center center}
+#dev svg.shell{position:absolute;left:0;top:0;width:300px;height:360px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.ico{position:absolute;width:20px;height:20px;cursor:pointer;image-rendering:pixelated}
+.ico canvas{width:18px;height:18px;margin:1px;image-rendering:pixelated;display:block}
+.ico.sel::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-3px;height:2px;background:#22301c;border-radius:1px}
+#lcd{position:absolute;left:78px;top:113px;width:144px;height:96px;image-rendering:pixelated;cursor:pointer}
+.btn{position:absolute;width:26px;height:26px;border-radius:50%;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:rgba(0,0,0,.45);transition:transform .05s}
+.btn.down{transform:translateY(2px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.25),0 1px 1px rgba(0,0,0,.35)}
+.blab{position:absolute;width:48px;text-align:center;font-size:10px;font-weight:900;letter-spacing:.4px;pointer-events:none;line-height:1.1}
+#msgBar{width:100%;max-width:520px;background:var(--panel);border-radius:14px;padding:8px 12px;margin:4px 0 2px;height:84px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center}
+#msg{font-size:15px;line-height:1.3;width:100%}
+#chipsBar{width:100%;max-width:520px;min-height:40px;padding:2px 0 4px}
+#msg b{color:var(--acc)}
+#chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{background:var(--panel2);border:2px solid transparent;color:var(--ink);padding:7px 12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
+.chip.on{border-color:var(--acc);background:#5b5288}
+.chip.dis{opacity:.45}
+nav{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 0 8px}
+nav button{background:var(--panel);color:var(--ink);border:0;border-radius:12px;padding:8px 2px;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hint{font-size:11px;opacity:.6;text-align:center;margin-top:2px}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(10,8,20,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#modal.show{display:flex}
+#sheet{background:#332c4d;width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px;box-shadow:0 -8px 30px rgba(0,0,0,.4)}
+@media (min-width:700px){#modal{align-items:center}#sheet{border-radius:20px}}
+#sheet h2{margin:0 0 10px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+#sheet h3{margin:16px 0 8px;font-size:15px;color:var(--acc)}
+.x{background:var(--panel2);border:0;color:var(--ink);border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.card{background:var(--panel2);border-radius:12px;padding:6px;text-align:center;font-size:12px;cursor:pointer;border:2px solid transparent;position:relative}
+.card.on{border-color:var(--acc)}
+.card .lock{position:absolute;inset:0;background:rgba(20,16,36,.7);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;padding:4px}
+.card svg{width:64px;height:77px;display:block;margin:0 auto 2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.pbtn{background:var(--acc);color:#2b2540;border:0;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:14px}
+.pbtn.sec{background:var(--panel2);color:var(--ink)}
+.pbtn.red{background:#ff6b6b;color:#fff}
+.pbtn:disabled{opacity:.4}
+.sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw.on{border-color:#fff}
+.item{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:12px;padding:8px 10px;margin:6px 0}
+.item canvas{width:36px;height:36px;image-rendering:pixelated;background:var(--lcd);border-radius:6px}
+.item .t{flex:1;font-size:13px}
+.item .t b{display:block;font-size:14px}
+input[type=text]{background:#221c38;border:2px solid var(--panel2);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:15px;width:180px}
+input[type=range]{width:160px}
+p{font-size:14px;line-height:1.5;margin:6px 0}
+.dex canvas{width:48px;height:48px;image-rendering:pixelated;background:var(--lcd);border-radius:8px;display:block;margin:0 auto 4px}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#ffd24a;color:#2b2540;font-weight:800;padding:8px 14px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>Nuôi thú <span>ảo</span></h1><div id="coins">🪙 0</div></header>
+  <div id="msgBar"><div id="msg"></div></div>
+  <div id="stageWrap">
+    <div id="dev">
+      <div id="shellHost"></div>
+      <div id="icoTop"></div>
+      <canvas id="lcd" width="288" height="192"></canvas>
+      <div id="icoBot"></div>
+      <div class="btn" id="bA" data-k="A">A</div>
+      <div class="btn" id="bB" data-k="B">B</div>
+      <div class="btn" id="bC" data-k="C">C</div>
+      <div class="blab" id="lA">CHUYỂN</div>
+      <div class="blab" id="lB">CHỌN</div>
+      <div class="blab" id="lC">HỦY</div>
+    </div>
+  </div>
+  <div id="chipsBar"><div id="chips"></div></div>
+  <nav>
+    <button id="nShop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4h3l2.4 11.5h10.4l2.2-8.5H6.4"/><circle cx="9.5" cy="19.5" r="1.6"/><circle cx="17" cy="19.5" r="1.6"/></svg>Cửa hàng</button>
+    <button id="nDex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 4.9 6.8 4.4 3 5v13.2c3.8-.6 7 0 9 1.6 2-1.6 5.2-2.200 9-1.600V5c-3.800-.6-7-.1-9 1.500z"/><path d="M12 6.500v13.200"/></svg>Sổ thú</button>
+    <button id="nSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.67 4.56 L9.84 1.83 L14.16 1.83 L14.33 4.56 L17.28 6.26 L19.73 5.04 L21.89 8.79 L19.61 10.30 L19.61 13.70 L21.89 15.21 L19.73 18.96 L17.28 17.74 L14.33 19.44 L14.16 22.17 L9.84 22.17 L9.67 19.44 L6.72 17.74 L4.27 18.96 L2.11 15.21 L4.39 13.70 L4.39 10.30 L2.11 8.79 L4.27 5.04 L6.72 6.26Z"/><circle cx="12" cy="12" r="3.2"/></svg>Cài đặt</button>
+    <button id="nHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M9.200 9.600a2.900 2.900 0 1 1 4.300 2.500c-1 .6-1.500 1.200-1.500 2.300"/><circle cx="12" cy="17.300" r=".6" fill="currentColor"/></svg>Hướng dẫn</button>
+  </nav>
+</div>
+<div id="modal"><div id="sheet"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =========================================================
+   NUÔI THÚ ẢO – game nuôi thú ảo pixel (1 file, không thư viện)
+   ========================================================= */
+const QS = new URLSearchParams(location.search);
+const SPEED = Math.max(1, +(QS.get('speed') || 1));
+const T0 = Date.now();
+const gnow = () => T0 + (Date.now() - T0) * SPEED;
+const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const KEY = 'thutrung_save_v1';
+const HATCH_MIN = 1, CALL_MIN = 15, STARVE_MIN = 12 * 60, SICK_DEATH_MIN = 10 * 60;
+const rnd = Math.random, ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
+
+/* ---------------- SPRITES ---------------- */
+function PX(s) { const r = s.trim().split('\n').map(x => x.trim()); const w = Math.max(...r.map(x => x.length)); return { w, h: r.length, d: r.map(x => x.padEnd(w, '.')) }; }
+const SPR = {
+egg: PX(`
+.....####.....
+....#....#....
+...#......#...
+..#..#..#..#..
+..#........#..
+.#....##....#.
+.#...#..#...#.
+.#..........#.
+.#.#......#.#.
+.#..........#.
+..#...##...#..
+..#........#..
+...##....##...
+.....####.....`),
+eggc: PX(`
+.....####.....
+....#....#....
+...#......#...
+..#..#..#..#..
+..#........#..
+.#.#..#..#..#.
+.##.##.##.###.
+.#..........#.
+.#.#......#.#.
+.#..........#.
+..#...##...#..
+..#........#..
+...##....##...
+.....####.....`),
+bong: PX(`
+...####...
+.##....##.
+#..#..#..#
+#........#
+#...##...#
+.#......#.
+..######..`),
+mam: PX(`
+.....##.....
+....#..#....
+.....##.....
+......#.....
+...######...
+..#......#..
+.#..#..#..#.
+.#........#.
+.#...##...#.
+..#......#..
+...#.##.#...
+...##..##...`),
+titach: PX(`
+.##........##.
+#..#......#..#
+#...######...#
+.#..........#.
+.#..#....#..#.
+#...#....#...#
+#............#
+#.....##.....#
+#....#..#....#
+.#....##....#.
+..#........#..
+...#.#..#.#...
+...##....##...`),
+lumxum: PX(`
+..#.#..#.#.#..
+.#.#.##.#.#.#.
+#............#
+.#.##....##.#.
+#..##....##..#
+.#............#
+#....####....#
+.#..#....#..#.
+#............#
+.#.#.#.#.#.#.#
+..#.#.#.#.#.#.`),
+thientinh: PX(`
+.......##.......
+......#..#......
+......#..#......
+#######..#######
+.#............#.
+..#..#....#..#..
+...#.#....#.#...
+...#........#...
+..#....##....#..
+..#...#..#...#..
+.#.....##.....#.
+.#..##....##..#.
+#..#........#..#
+#.#..........#.#
+##............##`),
+thomay: PX(`
+...##.....##...
+..#..#...#..#..
+..#..#...#..#..
+..#..#...#..#..
+..#..#...#..#..
+.#....###....#.
+#.............#
+#...#.....#...#
+#...#.....#...#
+#......#......#
+#.....#.#.....#
+.#...........#.
+..#.........#..
+..#.##...##.#..
+..##..###..##..`),
+meodom: PX(`
+.#..........#...
+#.#........#.#..
+#..########..#..
+#............#..
+#..##....##..#..
+#..##....##..#..
+#.....##.....#..
+#....#..#....#.#
+.#..........#.#.
+..#.##..##.#..#.
+..#........#.#..
+..#..#..#..##...
+..##.##.##.##...`),
+canoc: PX(`
+...#..#..#..#...
+.#..#.#..#.#..#.
+..############..
+.#............#.
+#..##......##..#
+#..##......##..#
+#..............#
+#.....####.....#
+#....#....#....#
+.#....####....#.
+..#..........#..
+.#.##########.#.
+#..#..#..#..#..#`),
+malem: PX(`
+....######....
+..##......##..
+.#..........#.
+#...##..##...#
+#...##..##...#
+#............#
+#.....##.....#
+#....#..#....#
+#.....##.....#
+#............#
+#............#
+#..##....##..#
+#.#..#..#..#.#
+.#....##....#.`),
+cucda: PX(`
+.....######.....
+...##......##...
+..#..........#..
+.#...#....#...#.
+#....#....#....#
+#..............#
+#..#..####..#..#
+#...#......#...#
+.#............#.
+..############..`),
+rongnhi: PX(`
+..#.#...........
+.#####..........
+#.#..##.........
+#.....#.....#...
+#.###..#...##...
+.#...#.#..#.#...
+......#.##..#...
+.....#......#...
+....#..#..#.#..#
+....#..........#
+....#..##...#.#.
+.....#....##..#.
+......##..##.#..
+.......#..#.....
+.......##.##....`),
+cua: PX(`
+.##..........##.
+#..#........#..#
+#.#..........#.#
+.#.#..#..#..#.#.
+...#.#....#.#...
+..############..
+.#............#.
+#..##......##..#
+#..............#
+.#..##....##..#.
+#..#..#..#..#..#`),
+doi: PX(`
+#..............#
+##....#..#....##
+#.#...####...#.#
+#..#.#.##.#.#..#
+#...#......#...#
+#..#..#..#..#..#
+.##..........##.
+...#...##...#...
+....##....##....`),
+robot: PX(`
+.....##.....
+......#.....
+..########..
+.#........#.
+.#.##..##.#.
+.#.##..##.#.
+.#........#.
+.#..####..#.
+..########..
+...#....#...
+.##########.
+#.#......#.#
+#.#.####.#.#
+..#......#..
+..##....##..`),
+vuatrung: PX(`
+..#..#..#..#..
+..##.####.##..
+..##########..
+...#......#...
+..#........#..
+.#..##..##..#.
+.#..##..##..#.
+#............#
+#....####....#
+#...#....#...#
+#............#
+#..#.#..#.#..#
+.#..........#.
+..##......##..
+....######....`),
+poop: PX(`
+...#...
+..###..
+..#.#..
+.#####.
+#.#.#.#
+#######`),
+skull: PX(`
+.#####.
+#######
+#..#..#
+#######
+.##.##.
+.#.#.#.`),
+hf: PX(`
+.##.##.
+#######
+#######
+.#####.
+..###..
+...#...`),
+he: PX(`
+.##.##.
+#..#..#
+#.....#
+.#...#.
+..#.#..
+...#...`),
+rice: PX(`
+..#.#.#..
+.#######.
+#########
+#.......#
+.#.....#.
+..#####..
+...###...`),
+cake: PX(`
+...##...
+..#..#..
+.######.
+#......#
+########
+#.#.#.##
+########`),
+kem: PX(`
+.###.
+#####
+##.##
+#####
+#.#.#
+.#.#.
+.#.#.
+..#..`),
+ga: PX(`
+.####....
+######...
+######...
+.#####...
+...##....
+....#.#..
+.....##..
+.....###.
+......#..`),
+binh: PX(`
+..##..
+..##..
+.####.
+#....#
+######
+######
+.####.`),
+set: PX(`
+...##
+..##.
+.####
+..##.
+.##..
+##...`),
+tomb: PX(`
+...#####...
+..#.....#..
+.#...#...#.
+#...###...#
+#....#....#
+#....#....#
+#.........#
+#.........#
+#.........#
+#.........#
+###########
+#.#.#.#.#.#
+###########`),
+ghost: PX(`
+.#####.
+.......
+..###..
+.#.#.#.
+.#####.
+#.....#
+.#.#.#.`),
+syr: PX(`
+..........#
+#.#######.#
+###########
+#.#######.#
+..........#`),
+spark: PX(`
+..#..
+..#..
+##.##
+..#..
+..#..`),
+cloud: PX(`
+.##.##.
+#######
+.#####.
+.#.#.#.
+#.#.#..`),
+anger: PX(`
+.#.#.
+##.##
+.....
+##.##
+.#.#.`),
+mStrong: PX(`
+.###.
+#####
+#####
+.###.
+.#.#.`),
+mQuick: PX(`
+#.#..
+.#.#.
+..#.#
+.#.#.
+#.#..`),
+mGuard: PX(`
+#####
+#...#
+#...#
+.#.#.
+..#..`),
+mSpecial: PX(`
+..#..
+.###.
+#####
+.###.
+.#.#.`),
+mFlee: PX(`
+..#..
+.#...
+#####
+.#...
+..#..`),
+arrowR: PX(`
+#..
+##.
+###
+##.
+#..`),
+arrowL: PX(`
+..#
+.##
+###
+.##
+..#`),
+bulb: PX(`
+.###.
+#...#
+#...#
+.#.#.
+.###.
+..#..`),
+};
+const ICONS = {
+an: PX(`
+.#.#.#.#.
+.#.#.#.#.
+.#.#.#.#.
+.#####.#.
+...#..##.
+...#..##.
+...#...#.
+...#...#.
+...#...#.`),
+den: PX(`
+..#####..
+.#.....#.
+#..#.#..#
+#...#...#
+.#..#..#.
+..#.#.#..
+...###...
+...###...
+....#....`),
+choi: PX(`
+...###...
+.##...##.
+.#.#.#.#.
+#...#...#
+#..###..#
+#...#...#
+.#.#.#.#.
+.##...##.
+...###...`),
+thuoc: PX(`
+.......##
+......##.
+.....#.#.
+....#.#..
+...#.#...
+..#.#....
+.###.....
+##.......
+#........`),
+don: PX(`
+....#....
+...###...
+..#####..
+.........
+.#.#.#.#.
+#########
+#.......#
+.#.....#.
+..#####..`),
+chiso: PX(`
+#########
+#.......#
+#.##.##.#
+#.......#
+#.###.#.#
+#.......#
+#.#####.#
+#.......#
+#########`),
+kyluat: PX(`
+.#######.
+#...#...#
+#...#...#
+#...#...#
+#.......#
+#...#...#
+.###.###.
+....#....
+...#.....`),
+dau: PX(`
+........#
+.......##
+......##.
+.....##..
+#...##...
+.#.##....
+..##.....
+.#.#.....
+#...#....`),
+goi: PX(`
+...###...
+..#####..
+...###...
+....#....
+.#######.
+....#....
+...#.#...
+..#...#..
+.#.....#.`),
+};
+const FONT = {A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101110011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010010010','8':'111101111101111','9':'111101111001110',':':'000010000010000','/':'001001010100100','+':'000010111010000','-':'000000111000000','!':'010010010000010','?':'110001010000010','.':'000000000000010',' ':'000000000000000'};
+
+/* ---------------- SPECIES ---------------- */
+const SP = {
+  bong:{n:'Bông',st:'baby',w:5,h:3,p:3,poop:8,bt:{hp:20,atk:4,def:2},d:'Bé con vừa nở, đói rất nhanh.'},
+  mam:{n:'Mầm',st:'child',w:10,h:40,p:35,poop:80,bed:20,wake:9,bt:{hp:30,atk:6,def:3},d:'Đứa trẻ có chồi lá trên đầu.'},
+  titach:{n:'Tí Tách',st:'teen',w:20,h:55,p:45,poop:110,bed:21,wake:9,bt:{hp:40,atk:8,def:5},d:'Thiếu niên ngoan, được chăm kỹ (≤2 lỗi chăm sóc).'},
+  lumxum:{n:'Lùm Xùm',st:'teen',w:22,h:50,p:40,poop:100,bed:21,wake:9,bt:{hp:38,atk:9,def:4},d:'Thiếu niên lông xù, hơi bị bỏ bê.'},
+  thientinh:{n:'Thiên Tinh',st:'adult',w:20,h:80,p:70,poop:180,bed:22,wake:9,bt:{hp:55,atk:12,def:8},d:'Ngôi sao hoàn hảo: Tí Tách, ≤2 lỗi, kỷ luật ≥75%.'},
+  thomay:{n:'Thỏ Mây',st:'adult',w:22,h:75,p:60,poop:170,bed:21,wake:8,bt:{hp:52,atk:10,def:8},d:'Tí Tách ít lỗi nhưng kỷ luật chưa đủ.'},
+  meodom:{n:'Mèo Đốm',st:'adult',w:30,h:60,p:55,poop:150,bed:22,wake:9,bt:{hp:50,atk:11,def:6},d:'Tí Tách nhưng nhiều lỗi chăm sóc (3+).'},
+  canoc:{n:'Cá Nóc',st:'adult',w:35,h:65,p:60,poop:160,bed:23,wake:10,bt:{hp:58,atk:10,def:9},d:'Lùm Xùm, ≤3 lỗi, kỷ luật ≥50%.'},
+  cucda:{n:'Cục Đá',st:'adult',w:40,h:60,p:55,poop:150,bed:21,wake:9,bt:{hp:62,atk:9,def:11},d:'Lùm Xùm, ≤5 lỗi nhưng kỷ luật kém.'},
+  malem:{n:'Ma Lém',st:'adult',w:25,h:55,p:50,poop:140,bed:23,wake:10,bt:{hp:45,atk:13,def:5},d:'Lùm Xùm bị bỏ bê nhiều.'},
+  rongnhi:{n:'Rồng Nhí',st:'adult',w:28,h:80,p:70,poop:180,bed:22,wake:8,bt:{hp:65,atk:15,def:10},d:'Bí mật! Thú trưởng thành sống thêm 2 ngày, thắng ≥10 trận, kỷ luật ≥50%.'},
+  cua:{n:'Cua Thép',st:'enemy',bt:{hp:45,atk:9,def:7}},
+  doi:{n:'Dơi Đêm',st:'enemy',bt:{hp:45,atk:12,def:5}},
+  robot:{n:'Rô-bốt T9',st:'enemy',bt:{hp:55,atk:12,def:9}},
+  longden:{n:'Rồng Bóng Đêm',st:'enemy',spr:'rongnhi',bold:1,bt:{hp:62,atk:14,def:10}},
+  vuatrung:{n:'Vua Trứng',st:'enemy',bt:{hp:70,atk:15,def:12}},
+};
+const PET_IDS = ['bong','mam','titach','lumxum','thientinh','thomay','meodom','canoc','cucda','malem','rongnhi'];
+const RANKS = ['Đồng','Bạc','Vàng','Kim Cương','Huyền Thoại','Vô Địch'];
+const BOSSES = [{sp:'cua',lv:4,t:0},{sp:'doi',lv:8,t:0},{sp:'robot',lv:12,t:1},{sp:'longden',lv:17,t:1},{sp:'vuatrung',lv:23,t:1}];
+const sprOf = id => SPR[(SP[id] && SP[id].spr) || id];
+
+/* ---------------- SHELLS ---------------- */
+const SHAPES = {
+  egg:{n:'Trứng cổ điển',d:'M150 14C224 14 284 122 284 216C284 298 224 348 150 348C76 348 16 298 16 216C16 122 76 14 150 14Z',top:14},
+  round:{n:'Trứng tròn',d:'M150 40C236 40 294 104 294 196C294 290 230 348 150 348C70 348 6 290 6 196C6 104 64 40 150 40Z',top:40},
+  wide:{n:'Trứng bè',d:'M150 30C252 30 292 112 292 206C292 300 232 346 150 346C68 346 8 300 8 206C8 112 48 30 150 30Z',top:30},
+  square:{n:'Kẹo bo góc',d:'M80 36H220Q284 36 284 100V284Q284 346 220 346H80Q16 346 16 284V100Q16 36 80 36Z',top:36},
+  drop:{n:'Giọt nước',d:'M150 6C176 44 286 120 286 222C286 300 226 350 150 350C74 350 14 300 14 222C14 120 124 44 150 6Z',top:6},
+};
+const THEMES = {tron:'Trơn bóng',trong:'Trong suốt',lapl:'Kim tuyến',chambi:'Chấm bi',caro:'Kẻ caro',loang:'Loang màu',cauvong:'Cầu vồng',hoanghon:'Hoàng hôn',vutru:'Vũ trụ',hoa:'Vườn hoa',kem:'Kem rắc cốm',tiachop:'Tia chớp neon',denim:'Vải jeans',socola:'Sô-cô-la',vang:'Vàng ròng',holo:'Hologram'};
+const PRESETS = [
+  {id:'dao',n:'Trứng Đào',shape:'egg',theme:'tron',base:'#f6b48c',plate:'#ffd65a',btn:'#ffcf3d'},
+  {id:'sua',n:'Sữa Trắng',shape:'egg',theme:'tron',base:'#f3f1ec',plate:'#e9e6df',btn:'#2f2f36'},
+  {id:'bien',n:'Biển Trong Veo',shape:'egg',theme:'trong',base:'#2f9ee0',plate:'#2a86c2',btn:'#ffd93d'},
+  {id:'hongtrong',n:'Hồng Trong Veo',shape:'round',theme:'trong',base:'#ff6fae',plate:'#e65c98',btn:'#ffffff'},
+  {id:'kimtuyen',n:'Kim Tuyến Hồng',shape:'egg',theme:'lapl',base:'#ff8fc8',plate:'#ffd0e8',btn:'#ffffff'},
+  {id:'loang',n:'Loang Màu',shape:'round',theme:'loang',base:'#ffe0f0',plate:'#ffffff',btn:'#ff7a59'},
+  {id:'caro',n:'Caro Đỏ',shape:'egg',theme:'caro',base:'#c9383a',plate:'#f5e6c8',btn:'#1f2a44'},
+  {id:'cauvong',n:'Cầu Vồng',shape:'wide',theme:'cauvong',base:'#ffffff',plate:'#ffffff',btn:'#ffd23f'},
+  {id:'hoanghon',n:'Hoàng Hôn',shape:'egg',theme:'hoanghon',base:'#ff9a5a',plate:'#ffe1b3',btn:'#7a3e9d'},
+  {id:'vutru',n:'Vũ Trụ',shape:'round',theme:'vutru',base:'#1c2154',plate:'#3a3f86',btn:'#ffd23f'},
+  {id:'hoa',n:'Vườn Hoa',shape:'wide',theme:'hoa',base:'#bfe6a8',plate:'#fff7d6',btn:'#ff7aa2'},
+  {id:'kem',n:'Kem Dâu',shape:'drop',theme:'kem',base:'#ffb3cf',plate:'#fff3f7',btn:'#8a5a3c'},
+  {id:'chop',n:'Tia Chớp Neon',shape:'square',theme:'tiachop',base:'#242046',plate:'#38326a',btn:'#39f3ff'},
+  {id:'jeans',n:'Bò Jeans',shape:'egg',theme:'denim',base:'#3f6aa8',plate:'#d9c9a3',btn:'#e9a23b'},
+  {id:'socola',n:'Sô-cô-la',shape:'round',theme:'socola',base:'#6b4130',plate:'#f1d6b8',btn:'#ff8fb5'},
+  {id:'bacha',n:'Bạc Hà Chấm Bi',shape:'square',theme:'chambi',base:'#8fdcc6',plate:'#ffffff',btn:'#ff6f91'},
+  {id:'xanhla',n:'Táo Xanh',shape:'drop',theme:'tron',base:'#8ed14f',plate:'#e8f7c8',btn:'#ff5d5d'},
+  {id:'tim',n:'Tím Mộng Mơ',shape:'wide',theme:'lapl',base:'#9b7ae0',plate:'#e6dcff',btn:'#ffe066'},
+  {id:'dem',n:'Đêm Huyền Bí',shape:'egg',theme:'tron',base:'#2a2a33',plate:'#45454f',btn:'#e8c35a',price:300},
+  {id:'vang',n:'Vàng Chiến Binh',shape:'egg',theme:'vang',base:'#e8b830',plate:'#fff0b8',btn:'#b8322e',needWins:10},
+  {id:'holo',n:'Hologram Huyền Thoại',shape:'drop',theme:'holo',base:'#cfe8ff',plate:'#ffffff',btn:'#ffffff',needRank:4},
+];
+const SWATCH = ['#f6b48c','#ffd65a','#ff6fae','#ff8fc8','#c9383a','#ff9a5a','#8ed14f','#8fdcc6','#2f9ee0','#3f6aa8','#9b7ae0','#1c2154','#6b4130','#2a2a33','#f3f1ec','#ffffff'];
+
+const INK_OVERRIDE = { hoanghon: 'd', vang: 'd', holo: 'd', kem: 'd', trong: 'l', cauvong: 'l' };
+function shellInk(c) {
+  let d = INK_OVERRIDE[c.theme] === 'd';
+  if (!INK_OVERRIDE[c.theme] && /^#[0-9a-f]{6}$/i.test(c.base)) { const n = parseInt(c.base.slice(1), 16); d = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > .58; }
+  return d ? { fg: '#2a1d14', halo: 'rgba(255,255,255,.75)' } : { fg: '#ffffff', halo: 'rgba(0,0,0,.6)' };
+}
+function seeded(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const t = f < 0 ? 0 : 255, p = Math.abs(f); r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
+let SVGID = 0;
+function shellSVG(c, opts = {}) {
+  const id = 's' + (SVGID++), sh = SHAPES[c.shape] || SHAPES.egg, R = seeded(7);
+  let base = c.base, under = '', over = '', defs = '', bodyOp = 1;
+  const clip = `clip-path="url(#${id}c)"`;
+  switch (c.theme) {
+    case 'trong':
+      bodyOp = .58;
+      under = `<rect x="70" y="60" width="160" height="270" rx="30" fill="#1f5a3a"/>` + [0,1,2,3,4,5].map(i => `<path d="M${80+i*25} 270V${300+i%2*12}H${110+i*20}" stroke="#d8c060" stroke-width="2" fill="none"/>`).join('') + `<circle cx="150" cy="300" r="14" fill="#222"/><rect x="40" y="250" width="60" height="22" rx="4" fill="#c0c0c8" opacity=".8"/>`;
+      break;
+    case 'lapl': for (let i = 0; i < 160; i++) over += `<circle cx="${R()*300}" cy="${R()*360}" r="${.6+R()*1.6}" fill="${R()<.5?'#fff':shade(base,.5)}" opacity="${.4+R()*.6}"/>`; break;
+    case 'chambi': defs += `<pattern id="${id}p" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="7" fill="#fff" opacity=".85"/><circle cx="25" cy="25" r="7" fill="#fff" opacity=".85"/></pattern>`; over = `<rect width="300" height="360" fill="url(#${id}p)"/>`; break;
+    case 'caro': defs += `<pattern id="${id}p" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="16" height="40" fill="#1f2a44" opacity=".45"/><rect width="40" height="16" fill="#1f2a44" opacity=".45"/><rect x="26" width="3" height="40" fill="#ffe08a" opacity=".7"/><rect y="26" width="40" height="3" fill="#ffe08a" opacity=".7"/></pattern>`; over = `<rect width="300" height="360" fill="url(#${id}p)"/>`; break;
+    case 'loang': defs += `<filter id="${id}f"><feGaussianBlur stdDeviation="16"/></filter>`; over = `<g filter="url(#${id}f)">` + ['#ff7ab6','#7ad7ff','#ffe066','#9b7ae0','#7affb2','#ff9a5a','#ff7ab6','#7ad7ff'].map((col, i) => `<circle cx="${40+((i*97)%240)}" cy="${40+((i*131)%300)}" r="${60+i%3*14}" fill="${col}" opacity=".85"/>`).join('') + `</g>`; break;
+    case 'cauvong': defs += `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d5d"/><stop offset=".2" stop-color="#ffa94d"/><stop offset=".4" stop-color="#ffe066"/><stop offset=".6" stop-color="#69db7c"/><stop offset=".8" stop-color="#4dabf7"/><stop offset="1" stop-color="#9775fa"/></linearGradient>`; base = `url(#${id}g)`; break;
+    case 'hoanghon': defs += `<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3d9d"/><stop offset=".45" stop-color="#ff6f91"/><stop offset=".8" stop-color="#ffb05a"/><stop offset="1" stop-color="#ffe066"/></linearGradient>`; base = `url(#${id}g)`; over = `<circle cx="150" cy="330" r="46" fill="#fff3b0" opacity=".9"/>` + [0,1,2].map(i => `<rect x="0" y="${318+i*10}" width="300" height="4" fill="#ff6f91" opacity=".8"/>`).join(''); break;
+    case 'vutru': for (let i = 0; i < 70; i++) over += `<circle cx="${R()*300}" cy="${R()*360}" r="${R()<.1?2:.9}" fill="#fff" opacity="${.5+R()*.5}"/>`; over += `<circle cx="60" cy="300" r="16" fill="#ff9a5a"/><ellipse cx="60" cy="300" rx="28" ry="6" fill="none" stroke="#ffd23f" stroke-width="3"/><circle cx="246" cy="290" r="9" fill="#7ad7ff"/><path d="M230 60l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffe066"/>`; break;
+    case 'hoa': defs += `<pattern id="${id}p" width="60" height="60" patternUnits="userSpaceOnUse">` + [[15,15,'#ff7aa2'],[45,45,'#ffffff']].map(([x, y, col]) => [0,72,144,216,288].map(a => `<circle cx="${x+Math.cos(a*Math.PI/180)*6}" cy="${y+Math.sin(a*Math.PI/180)*6}" r="5" fill="${col}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="3.5" fill="#ffd23f"/>`).join('') + `</pattern>`; over = `<rect width="300" height="360" fill="url(#${id}p)"/>`; break;
+    case 'kem': { const cols = ['#ff5d5d','#4dabf7','#ffe066','#69db7c','#ffffff','#9775fa']; for (let i = 0; i < 90; i++) { const x = R()*300, y = R()*360; over += `<rect x="${x}" y="${y}" width="9" height="3" rx="1.5" fill="${cols[i%6]}" transform="rotate(${R()*180} ${x} ${y})"/>`; } over = `<path d="M0 0H300V70Q270 100 250 70T200 80T150 70T100 86T50 70T0 84Z" fill="#fff3f7"/>` + over; break; }
+    case 'tiachop': [['#39f3ff',40],['#ff4fd8',150],['#ffe066',250]].forEach(([col, x]) => { over += `<path d="M${x} 30l-26 70h22l-30 80 54-96h-22l26-54z" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round" opacity=".9"/>`; over += `<path d="M${x+10} 210l-20 50h16l-22 60 40-70h-16l18-40z" fill="${col}" opacity=".8"/>`; }); break;
+    case 'denim': defs += `<pattern id="${id}p" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#fff" stroke-width=".7" opacity=".25"/></pattern>`; over = `<rect width="300" height="360" fill="url(#${id}p)"/><rect x="30" y="250" width="56" height="50" rx="6" fill="#ff8fb5" opacity=".9"/><rect x="34" y="254" width="48" height="42" rx="4" fill="none" stroke="#fff" stroke-dasharray="4 3" stroke-width="1.5"/><rect x="214" y="70" width="46" height="40" rx="6" fill="#ffe066" opacity=".9"/><rect x="218" y="74" width="38" height="32" rx="4" fill="none" stroke="#fff" stroke-dasharray="4 3" stroke-width="1.5"/>`; break;
+    case 'socola': for (let i = 0; i < 60; i++) { const x = R()*300, y = R()*360; over += `<path d="M${x} ${y+2}c-2-3-6 0-3 3l3 3 3-3c3-3-1-6-3-3z" fill="${['#ff8fb5','#fff','#ffe066'][i%3]}"/>`; } break;
+    case 'vang': defs += `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".35" stop-color="#e8b830"/><stop offset=".6" stop-color="#b98410"/><stop offset=".85" stop-color="#ffe27a"/><stop offset="1" stop-color="#c8920f"/></linearGradient>`; base = `url(#${id}g)`; over = `<path transform="translate(150 40) scale(.6) translate(-150 -300)" d="M150 300l10 20 22 3-16 15 4 22-20-11-20 11 4-22-16-15 22-3z" fill="#b8322e"/>`; break;
+    case 'holo': defs += `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#ffd1f0"/><stop offset=".25" stop-color="#c8f0ff"/><stop offset=".5" stop-color="#e5d4ff"/><stop offset=".75" stop-color="#d4ffe8"/><stop offset="1" stop-color="#fff2c4"/></linearGradient>`; base = `url(#${id}g)`; for (let i = 0; i < 120; i++) over += `<circle cx="${R()*300}" cy="${R()*360}" r="${.5+R()*1.4}" fill="#fff" opacity="${.5+R()*.5}"/>`; break;
+  }
+  const rim = c.base.startsWith('#') ? shade(c.base, -.35) : '#555';
+  const plate = c.plate, plateStroke = shade(plate, -.25);
+  const chainY = sh.top;
+  let s = `<svg class="shell" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg"${opts.w ? ` width="${opts.w}" height="${opts.h}"` : ''}><defs><clipPath id="${id}c"><path d="${sh.d}"/></clipPath>${defs}
+<radialGradient id="${id}r" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs>`;
+  if (!opts.nochain && chainY > 24) s += `<g fill="none" stroke="#c9ccd6" stroke-width="3"><circle cx="150" cy="${chainY-6}" r="7"/></g>` + [0,1,2,3].map(i => `<circle cx="${150 + (i-1.5)*9}" cy="${chainY-14-Math.abs(i-1.5)*3}" r="3" fill="#d9dce6"/>`).join('');
+  s += `<g ${clip}>${under}<path d="${sh.d}" fill="${base}" opacity="${bodyOp}"/>${over}<path d="${sh.d}" fill="url(#${id}r)"/></g>`;
+  s += `<path d="${sh.d}" fill="none" stroke="${rim}" stroke-width="4"/>`;
+  s += `<ellipse cx="100" cy="${Math.max(70, sh.top+50)}" rx="34" ry="14" fill="#fff" opacity=".28" transform="rotate(-28 100 ${Math.max(70, sh.top+50)})"/>`;
+  s += `<rect x="54" y="74" width="192" height="176" rx="40" fill="${plate}" stroke="${plateStroke}" stroke-width="3"/>`;
+  s += `<rect x="66" y="86" width="168" height="152" rx="14" fill="#3b3f3a"/><rect x="70" y="90" width="160" height="144" rx="10" fill="#b9c6a0"/>`;
+  if (opts.btns) [[92,294],[150,304],[208,294]].forEach(([x, y]) => s += `<circle cx="${x}" cy="${y}" r="12" fill="${c.btn}" stroke="${shade(c.btn,-.3)}" stroke-width="2"/>`);
+  return s + '</svg>';
+}
+
+/* ---------------- STATE ---------------- */
+let M, P;   // meta (giữ qua các đời) & pet (đời hiện tại)
+function newMeta() { return { coins: 20, items: {}, shell: { ...PRESETS[0] }, owned: [], dex: {}, grave: [], gen: 0, totalWins: 0, bestRank: 0, sound: true, vol: .6, clockOff: 0, name: 'Bé Bông', lastSeen: 0 }; }
+function newPet(t) {
+  return { phase: 'egg', eggT: t, t, sp: 'egg', stage: 'egg', born: 0, ageMin: 0, stageStart: 0, hunger: 0, happy: 0, weight: 5, disc: 0, poops: 0, sick: false, doses: 0, sickMin: 0,
+    light: true, asleep: false, tm: { h: 0, p: 0, poop: 0 }, calls: {}, needPen: false, cm: 0, stageCm: 0, discMis: 0, hungerZero: 0, snacks: [], lifeDays: 0,
+    bat: { lv: 1, exp: 0, wins: 0, losses: 0, rank: 0, rankWins: 0, tonic: false }, deathT: 0, cause: '', log: [] };
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.M && s.P) { M = Object.assign(newMeta(), s.M); P = Object.assign(newPet(gnow()), s.P); return true; } } catch (e) {}
+  M = newMeta(); P = newPet(gnow()); return false;
+}
+function save() { try { M.lastSeen = gnow(); localStorage.setItem(KEY, JSON.stringify({ M, P })); } catch (e) {} }
+
+/* ---------------- SIMULATION ---------------- */
+let LIVE = false; // true khi đang chơi trực tiếp (để phát hoạt cảnh/âm thanh)
+const awayLog = [];
+function note(s) { if (!LIVE) awayLog.push(s); }
+function sp() { return SP[P.sp] || SP.bong; }
+function stageOf(id) { return SP[id] ? SP[id].st : 'egg'; }
+function overweight() { return P.phase === 'alive' && SP[P.sp] && P.weight > SP[P.sp].w + 15; }
+function hourOf(t) { const d = new Date(t + M.clockOff); return d.getHours() + d.getMinutes() / 60; }
+function sleepTime(t) { if (P.stage === 'baby' || P.stage === 'egg') return false; const s = sp(), h = hourOf(t); return s.bed > s.wake ? (h >= s.bed || h < s.wake) : (h >= s.bed && h < s.wake); }
+function startCall(k, t) { if (!P.calls[k]) { P.calls[k] = { t }; if (LIVE) { sfx('call'); } } }
+function anyCall() { return !!(P.calls.need || P.calls.light || P.calls.disc); }
+function checkTimeout(k, t) {
+  const c = P.calls[k]; if (!c || t - c.t < CALL_MIN * MIN) return;
+  P.calls[k] = null;
+  if (k === 'disc') { P.discMis++; note('bỏ qua một lần thú làm nũng'); }
+  else { P.cm++; P.stageCm++; if (k === 'need') P.needPen = true; note(k === 'light' ? 'quên tắt đèn khi thú ngủ' : 'để thú đói/buồn quá lâu'); }
+}
+function tick(t) {
+  if (P.phase === 'egg') { if (t - P.eggT >= HATCH_MIN * MIN) hatch(t); return; }
+  if (P.phase !== 'alive') return;
+  P.ageMin++;
+  if (P.sick) { P.sickMin++; if (P.sickMin >= SICK_DEATH_MIN) return die('bệnh nặng không được chữa', t); }
+  if (P.lifeDays && P.ageMin >= P.lifeDays * 1440) return die('tuổi già', t);
+  const bed = sleepTime(t);
+  if (bed && !P.asleep) { P.asleep = true; P.calls.need = null; P.calls.disc = null; if (P.light) startCall('light', t); if (LIVE) say(`<b>${M.name}</b> buồn ngủ rồi… nhớ <b>tắt đèn</b> nhé!`); }
+  else if (!bed && P.asleep) { P.asleep = false; P.light = true; P.calls.light = null; if (LIVE) { say(`<b>${M.name}</b> thức dậy rồi! Chào buổi sáng ☀️`); sfx('ok'); } }
+  if (P.asleep) { if (!P.light) P.calls.light = null; checkTimeout('light', t); return; }
+  if (checkEvolve(t)) return;
+  const s = sp();
+  if (++P.tm.h >= s.h) { P.tm.h = 0; if (P.hunger > 0) P.hunger--; }
+  if (++P.tm.p >= s.p) { P.tm.p = 0; if (P.happy > 0) P.happy--; }
+  if (++P.tm.poop >= s.poop) { P.tm.poop = 0; addPoop(); }
+  if (P.hunger === 0) { if (++P.hungerZero >= STARVE_MIN) return die('đói quá lâu', t); } else P.hungerZero = 0;
+  if (P.hunger === 0 || P.happy === 0) { if (!P.calls.need && !P.needPen) startCall('need', t); }
+  else { P.calls.need = null; P.needPen = false; }
+  if (P.stage !== 'baby' && !P.calls.disc && !P.calls.need && rnd() < 1 / 300) startCall('disc', t);
+  if (!P.sick) { const ch = 1 / 5000 + P.poops / 700 + (overweight() ? 1 / 900 : 0); if (rnd() < ch) getSick(); }
+  checkTimeout('need', t); checkTimeout('disc', t);
+}
+function addPoop() { P.poops = Math.min(4, P.poops + 1); if (LIVE) sfx('poop'); if (P.poops >= 4 && !P.sick) getSick(); }
+function getSick() { P.sick = true; P.doses = 0; P.sickMin = 0; if (LIVE) { sfx('call'); say(`Ôi không! <b>${M.name}</b> bị ốm 💀 Hãy cho uống <b>thuốc</b>.`); } else note('thú bị ốm'); }
+function hatch(t) {
+  Object.assign(P, { phase: 'alive', sp: 'bong', stage: 'baby', born: t, ageMin: 0, stageStart: 0, hunger: 0, happy: 0, weight: SP.bong.w });
+  M.dex.bong = 1; M.gen++;
+  if (LIVE) { scene_hatch(); } else note('trứng đã nở');
+}
+function evolveTo(id) {
+  UI._prevSp = P.sp; P.sp = id; P.stage = SP[id].st; P.stageStart = P.ageMin; P.stageCm = 0; P.weight = Math.max(P.weight, SP[id].w);
+  P.tm = { h: 0, p: 0, poop: 0 }; M.dex[id] = 1;
+  if (P.stage === 'adult' && !P.lifeDays) P.lifeDays = 10 + Math.max(0, 8 - P.cm) + Math.floor(P.disc / 25);
+  if (LIVE) scene_evolve(id); else note('thú đã tiến hóa thành ' + SP[id].n);
+}
+function checkEvolve() {
+  const a = P.ageMin;
+  if (P.stage === 'baby' && a >= 60) { evolveTo('mam'); return true; }
+  if (P.stage === 'child' && a >= 24 * 60) { evolveTo(P.stageCm <= 2 ? 'titach' : 'lumxum'); return true; }
+  if (P.stage === 'teen' && a >= 72 * 60) {
+    const c = P.stageCm, d = P.disc; let id;
+    if (P.sp === 'titach') id = c <= 2 ? (d >= 75 ? 'thientinh' : 'thomay') : 'meodom';
+    else id = (c <= 3 && d >= 50) ? 'canoc' : (c <= 5 ? 'cucda' : 'malem');
+    evolveTo(id); return true;
+  }
+  if (P.stage === 'adult' && P.sp !== 'rongnhi' && a - P.stageStart >= 48 * 60 && P.bat.wins >= 10 && P.disc >= 50) { evolveTo('rongnhi'); return true; }
+  return false;
+}
+function die(cause, t) {
+  P.phase = 'dead'; P.cause = cause; P.deathT = t; P.calls = {}; P.asleep = false;
+  M.grave.unshift({ name: M.name, sp: P.sp, age: Math.floor(P.ageMin / 1440), cause, gen: M.gen, w: P.bat.wins });
+  M.grave = M.grave.slice(0, 30);
+  if (LIVE) { sfx('die'); } else note('thú đã qua đời vì ' + cause);
+}
+function simulate() {
+  const now = gnow();
+  if (now - P.t > 30 * DAY) P.t = now - 30 * DAY;
+  let n = 0;
+  while (P.t + MIN <= now && n < 50000) { P.t += MIN; tick(P.t); n++; }
+  return n;
+}
+
+/* ---------------- SOUND ---------------- */
+let AC = null;
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, w = 0, type = 'square', v = .12) {
+  if (!M || !M.sound) return; const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + w;
+  o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v * M.vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
+}
+function sfx(n) {
+  const S = {
+    btn: () => tone(1800, .04),
+    ok: () => { tone(1320, .06); tone(1760, .08, .07); },
+    no: () => { tone(300, .12); tone(220, .16, .13); },
+    call: () => { for (let i = 0; i < 3; i++) { tone(2100, .07, i * .18); tone(2100, .07, i * .18 + .08); } },
+    eat: () => { tone(500, .05); tone(420, .05, .1); },
+    poop: () => { tone(200, .12, 0, 'triangle', .2); tone(140, .15, .12, 'triangle', .2); },
+    happy: () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .09, i * .09)),
+    sad: () => [784, 659, 523].forEach((f, i) => tone(f, .14, i * .15)),
+    evolve: () => [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .1, i * .1)),
+    hatch: () => [880, 988, 1175, 1568].forEach((f, i) => tone(f, .12, i * .12)),
+    die: () => [659, 622, 587, 554, 523, 392].forEach((f, i) => tone(f, .25, i * .26, 'triangle', .16)),
+    hit: () => { tone(160, .08, 0, 'sawtooth', .16); tone(90, .1, .06, 'square', .14); },
+    whoosh: () => { tone(900, .05); tone(1300, .05, .05); },
+    win: () => [784, 988, 1175, 1568, 1175, 1568].forEach((f, i) => tone(f, .1, i * .11)),
+    lose: () => [392, 370, 330, 262].forEach((f, i) => tone(f, .18, i * .19)),
+    clean: () => { for (let i = 0; i < 8; i++) tone(600 + i * 120, .05, i * .06, 'triangle', .1); },
+    coin: () => { tone(1568, .05); tone(2093, .12, .06); },
+  }; (S[n] || S.btn)();
+}
+
+/* ---------------- LCD ---------------- */
+const LW = 48, LH = 32, buf = new Uint8Array(LW * LH);
+const lcd = document.getElementById('lcd'), lx = lcd.getContext('2d');
+function clr(v = 0) { buf.fill(v); }
+function px(x, y, v = 1) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < LW && y < LH) buf[y * LW + x] = v; }
+function spr(s, x, y, flip = false, v = 1, bold = false) { if (!s) return; for (let r = 0; r < s.h; r++) for (let c = 0; c < s.w; c++) if (s.d[r][c] === '#') { const X = x + (flip ? s.w - 1 - c : c); px(X, y + r, v); if (bold) px(X + 1, y + r, v); } }
+function sprClip(s, x, y, cols) { for (let r = 0; r < s.h; r++) for (let c = 0; c < Math.min(cols, s.w); c++) if (s.d[r][c] === '#') px(x + c, y + r); }
+function rect(x, y, w, h, v = 1) { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) px(x + i, y + j, v); }
+function box(x, y, w, h) { for (let i = 0; i < w; i++) { px(x + i, y); px(x + i, y + h - 1); } for (let j = 0; j < h; j++) { px(x, y + j); px(x + w - 1, y + j); } }
+function txt(s, x, y, sc = 1, v = 1) { s = String(s).toUpperCase(); for (const ch of s) { const g = FONT[ch] || FONT['?']; for (let i = 0; i < 15; i++) if (g[i] === '1') rect(x + (i % 3) * sc, y + Math.floor(i / 3) * sc, sc, sc, v); x += 4 * sc; } }
+const tw = (s, sc = 1) => String(s).length * 4 * sc - sc;
+function txtC(s, y, sc = 1, v = 1) { txt(s, Math.round((LW - tw(s, sc)) / 2), y, sc, v); }
+function flush() {
+  lx.fillStyle = '#b9c6a0'; lx.fillRect(0, 0, 288, 192);
+  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { lx.fillStyle = buf[y * LW + x] ? '#22301c' : '#adbb94'; lx.fillRect(x * 6, y * 6, 5, 5); }
+}
+
+/* ---------------- ICONS ---------------- */
+const ICON_KEYS = ['an', 'den', 'choi', 'thuoc', 'don', 'chiso', 'kyluat', 'dau'];
+const ICON_NAMES = { an: 'Cho ăn', den: 'Đèn', choi: 'Chơi', thuoc: 'Thuốc', don: 'Dọn vệ sinh', chiso: 'Chỉ số', kyluat: 'Kỷ luật', dau: 'Chiến đấu', goi: 'Gọi' };
+const icoEls = {};
+function buildIcons() {
+  const top = ['an', 'den', 'choi', 'thuoc'], bot = ['don', 'chiso', 'kyluat', 'dau', 'goi'];
+  const place = (arr, y, host) => {
+    const span = 150, x0 = 75, step = span / arr.length;
+    arr.forEach((k, i) => {
+      const d = document.createElement('div'); d.className = 'ico'; d.style.left = (x0 + step * i + step / 2 - 10) + 'px'; d.style.top = y + 'px';
+      d.title = ICON_NAMES[k];
+      const c = document.createElement('canvas'); c.width = 9; c.height = 9; d.appendChild(c);
+      document.getElementById('dev').appendChild(d); icoEls[k] = { d, c };
+      if (k !== 'goi') d.addEventListener('pointerdown', e => { e.preventDefault(); ac(); tapIcon(k); });
+    });
+  };
+  place(top, 92); place(bot, 213);
+}
+function paintIcons() {
+  for (const k in icoEls) {
+    const { c, d } = icoEls[k], x = c.getContext('2d'), s = ICONS[k];
+    const on = k === 'goi' ? anyCall() && P.phase === 'alive' : UI.sel === ICON_KEYS.indexOf(k);
+    x.clearRect(0, 0, 9, 9);
+    for (let r = 0; r < 9; r++) for (let cc = 0; cc < 9; cc++) if (s.d[r][cc] === '#') { x.fillStyle = on ? '#22301c' : 'rgba(34,48,28,.28)'; x.fillRect(cc, r, 1, 1); }
+    d.classList.toggle('sel', on && k !== 'goi');
+  }
+}
+
+/* ---------------- UI ---------------- */
+const $ = id => document.getElementById(id);
+const UI = { mode: 'idle', sel: -1, menu: null, scene: null, petX: 16, face: false, bob: 0, stats: 0, game: null, battle: null, clockUntil: 0, lastMsgT: 0 };
+let msgDefault = true;
+function say(h, keep) { $('msg').innerHTML = h; msgDefault = false; UI.lastMsgT = Date.now(); }
+function chips(list) {
+  const el = $('chips'); el.innerHTML = '';
+  (list || []).forEach((o, i) => { const b = document.createElement('button'); b.className = 'chip' + (o.on ? ' on' : '') + (o.dis ? ' dis' : ''); b.textContent = o.label; b.onclick = () => { ac(); if (UI.scene) return; sfx('btn'); o.act(); }; el.appendChild(b); });
+}
+function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+function statusLine() {
+  if (P.phase === 'egg') return `Trứng sắp nở… 🥚 (thế hệ ${M.gen + 1})`;
+  if (P.phase === 'dead') return `<b>${M.name}</b> đã về trời vì ${P.cause}, lúc ${Math.floor(P.ageMin / 1440)} tuổi. 🕯️`;
+  const parts = [];
+  if (P.asleep) parts.push(P.light ? '💤 Đang ngủ – <b>đèn vẫn bật!</b>' : '💤 Đang ngủ ngon');
+  if (P.sick) parts.push('💀 Đang ốm');
+  if (P.poops) parts.push(`💩 ×${P.poops}`);
+  if (!P.asleep && P.hunger === 0) parts.push('🍚 Đói!');
+  if (!P.asleep && P.happy === 0) parts.push('😢 Buồn!');
+  if (P.calls.disc) parts.push('📣 Đang gọi (làm nũng?)');
+  if (!parts.length) parts.push('Mọi thứ ổn ✨');
+  return `<b>${M.name}</b> · ${SP[P.sp].n} · ${Math.floor(P.ageMin / 1440)} tuổi — ${parts.join(' · ')}`;
+}
+function idleChips() {
+  if (P.phase === 'dead') return chips([{ label: '🥚 Ấp trứng mới', act: newEggFlow }, { label: '🪦 Nghĩa trang', act: openGrave }]);
+  if (P.phase === 'egg') return chips([]);
+  const L = [];
+  if (UI.sel >= 0) L.push({ label: '✔ Chọn: ' + ICON_NAMES[ICON_KEYS[UI.sel]], act: () => press('B') });
+  L.push({ label: '🕒 Xem giờ', act: () => { UI.clockUntil = Date.now() + 3000; } });
+  chips(L);
+}
+function toIdle() { UI.mode = 'idle'; UI.menu = null; UI.game = null; UI.battle = null; UI.sel = -1; msgDefault = true; idleChips(); refreshMsg(); }
+function refreshMsg() { if (msgDefault || Date.now() - UI.lastMsgT > 6000) { $('msg').innerHTML = statusLine(); msgDefault = true; } }
+
+/* --- menus --- */
+function openMenu(title, items, onBack) {
+  UI.mode = 'menu'; UI.menu = { title, items, i: 0, onBack }; menuChips();
+}
+function menuChips() {
+  const m = UI.menu; say(`<b>${m.title}</b> — ${m.items[m.i].label}${m.items[m.i].desc ? ': ' + m.items[m.i].desc : ''}`);
+  chips(m.items.map((it, i) => ({ label: it.label, on: i === m.i, dis: it.dis, act: () => { m.i = i; menuPick(); } })).concat([{ label: '↩ Quay lại', act: () => press('C') }]));
+}
+function menuPick() { const it = UI.menu.items[UI.menu.i]; if (it.dis) { sfx('no'); say(it.why || 'Chưa dùng được.'); return; } it.act(); }
+
+/* --- actions --- */
+function canAct(k) {
+  if (P.phase !== 'alive') return false;
+  if (P.asleep) return k === 'den' || k === 'chiso' || k === 'thuoc';
+  if (!P.light) return k === 'den' || k === 'chiso';
+  return true;
+}
+function activate(k) {
+  if (!canAct(k)) { sfx('no'); say(P.phase !== 'alive' ? 'Chưa thể làm gì lúc này.' : P.asleep ? `<b>${M.name}</b> đang ngủ, đừng làm phiền nhé 💤` : 'Trời tối quá! Hãy <b>bật đèn</b> trước.'); return; }
+  sfx('ok');
+  ({ an: openFood, den: openLight, choi: startGame, thuoc: giveMed, don: doClean, chiso: openStats, kyluat: doScold, dau: openBattleMenu })[k]();
+}
+function tapIcon(k) {
+  if (UI.scene) return;
+  if (UI.mode === 'battle' || UI.mode === 'game') return;
+  UI.mode = 'idle'; UI.sel = ICON_KEYS.indexOf(k); paintIcons(); activate(k);
+}
+const FOODS = {
+  com: { n: 'Cơm', spr: 'rice', d: '+1 no, +1g' },
+  banh: { n: 'Bánh ngọt', spr: 'cake', d: '+1 vui, +2g' },
+  kem: { n: 'Kem dâu', spr: 'kem', d: '+2 vui, +2g', shop: 8 },
+  ga: { n: 'Đùi gà', spr: 'ga', d: '+2 no, +2g', shop: 10 },
+  binh: { n: 'Bình máu', spr: 'binh', d: 'Hồi 50% máu khi chiến đấu', shop: 15, battle: 1 },
+  set: { n: 'Nước tăng lực', spr: 'set', d: '+30% sức đánh trận kế tiếp', shop: 20 },
+};
+function openFood() {
+  const items = [{ k: 'com' }, { k: 'banh' }];
+  ['kem', 'ga', 'set'].forEach(k => { if (M.items[k] > 0) items.push({ k }); });
+  openMenu('Cho ăn', items.map(o => ({ label: FOODS[o.k].n + (FOODS[o.k].shop ? ` ×${M.items[o.k]}` : ''), desc: FOODS[o.k].d, spr: FOODS[o.k].spr, act: () => feed(o.k) })), toIdle);
+}
+function feed(k) {
+  const f = FOODS[k];
+  const refuse = (why) => { scene_refuse(() => { toIdle(); say(why); }); };
+  if (P.calls.disc && rnd() < .6) return refuse(`<b>${M.name}</b> lắc đầu không chịu ăn… có vẻ đang <b>làm nũng</b>. Thử <b>kỷ luật</b> xem!`);
+  if (k === 'com' || k === 'ga') {
+    if (P.hunger >= 4) return refuse(`<b>${M.name}</b> no căng bụng rồi!`);
+    P.hunger = Math.min(4, P.hunger + (k === 'ga' ? 2 : 1)); P.weight += k === 'ga' ? 2 : 1;
+  } else if (k === 'set') {
+    if (P.bat.tonic) return refuse('Đã uống nước tăng lực rồi, để dành trận sau!');
+    P.bat.tonic = true; P.weight += 1;
+  } else {
+    if (P.sick) return refuse(`<b>${M.name}</b> đang ốm, không muốn ăn đồ ngọt.`);
+    P.happy = Math.min(4, P.happy + (k === 'kem' ? 2 : 1)); P.weight += 2;
+    const now = gnow(); P.snacks = P.snacks.filter(x => now - x < 30 * MIN); P.snacks.push(now);
+    if (P.snacks.length >= 4 && rnd() < .35) setTimeout(() => { if (!P.sick && P.phase === 'alive') getSick(); }, 2600);
+  }
+  if (FOODS[k].shop) M.items[k]--;
+  if (P.hunger > 0 && P.happy > 0) { P.calls.need = null; P.needPen = false; }
+  save();
+  scene_eat(f.spr, () => { toIdle(); say(`<b>${M.name}</b> ăn ${f.n.toLowerCase()} ngon lành! ${k === 'set' ? '⚡ Sức mạnh tăng cho trận tới!' : ''}`); });
+}
+function openLight() {
+  openMenu('Đèn', [{ label: '💡 Bật đèn', txt: 'BAT', act: () => setLight(true) }, { label: '🌙 Tắt đèn', txt: 'TAT', act: () => setLight(false) }], toIdle);
+  UI.menu.i = P.light ? 1 : 0; menuChips();
+}
+function setLight(on) {
+  P.light = on; if (!on) P.calls.light = null; sfx('ok'); save(); toIdle();
+  say(on ? 'Đã bật đèn 💡' : (P.asleep ? `Đã tắt đèn. Chúc <b>${M.name}</b> ngủ ngon 🌙` : 'Đã tắt đèn. Thú chưa buồn ngủ đâu, nhớ bật lại nhé.'));
+}
+function giveMed() {
+  if (!P.sick) { scene_refuse(() => { toIdle(); say(`<b>${M.name}</b> khỏe mạnh, không cần uống thuốc.`); }); return; }
+  P.doses++; const need = (P.stage === 'baby' || P.stage === 'child') ? 1 : 2;
+  const cured = P.doses >= need; if (cured) { P.sick = false; P.sickMin = 0; P.doses = 0; }
+  save();
+  scene_med(() => { toIdle(); say(cured ? `<b>${M.name}</b> đã khỏi bệnh! 🎉` : `Cần thêm <b>1 liều</b> nữa để khỏi hẳn.`); });
+}
+function doClean() {
+  const had = P.poops; P.poops = 0; save();
+  scene_clean(() => { toIdle(); say(had ? `Đã dọn sạch ${had} bãi 💩! Thơm tho rồi ✨` : 'Đã dọn dẹp, mọi thứ sạch sẽ ✨'); });
+}
+function doScold() {
+  if (P.calls.disc) { P.calls.disc = null; P.disc = Math.min(100, P.disc + 25); save(); scene_scold(true, () => { toIdle(); say(`Đã dạy dỗ <b>${M.name}</b>. Kỷ luật: <b>${P.disc}%</b> 👍`); }); }
+  else { P.happy = Math.max(0, P.happy - 1); save(); scene_scold(false, () => { toIdle(); say(`<b>${M.name}</b> có làm gì sai đâu… bị la oan nên buồn 😢 (-1 vui)`); }); }
+}
+/* --- stats --- */
+const STAT_PAGES = 6;
+function openStats() { UI.mode = 'stats'; UI.stats = 0; statChips(); }
+function statChips() {
+  const b = P.bat, pg = UI.stats;
+  const t = [
+    `Tuổi <b>${Math.floor(P.ageMin / 1440)}</b> · Cân nặng <b>${P.weight}g</b>${overweight() ? ' (hơi béo!)' : ''} · Thế hệ ${M.gen}`,
+    `Độ no: <b>${P.hunger}/4</b> ❤`, `Độ vui: <b>${P.happy}/4</b> ❤`, `Kỷ luật: <b>${P.disc}%</b> · Lỗi chăm sóc: ${P.cm}`,
+    `Chiến đấu: cấp <b>${b.lv}</b> · Thắng ${b.wins} / Thua ${b.losses} · Hạng <b>${RANKS[b.rank]}</b>${b.tonic ? ' · ⚡' : ''}`,
+    `Xu: <b>${M.coins}</b> 🪙 · Loài: ${SP[P.sp].n}`][pg];
+  say(`<b>Chỉ số ${pg + 1}/${STAT_PAGES}</b> — ${t}`);
+  chips([{ label: '▶ Trang sau', act: () => press('A') }, { label: '↩ Xong', act: () => press('C') }]);
+}
+/* --- mini game: đoán hướng --- */
+function startGame() {
+  if (P.sick) { scene_refuse(() => { toIdle(); say(`<b>${M.name}</b> đang ốm, không muốn chơi.`); }); return; }
+  if (P.calls.disc && rnd() < .5) { scene_refuse(() => { toIdle(); say(`<b>${M.name}</b> giận dỗi không chịu chơi… có vẻ đang <b>làm nũng</b>!`); }); return; }
+  UI.mode = 'game'; UI.game = { round: 0, score: 0, state: 'ask', dir: 0, t: 0, guess: 0 };
+  gameChips();
+}
+function gameChips() {
+  const g = UI.game;
+  say(`<b>Đoán hướng</b> — Lượt ${Math.min(g.round + 1, 5)}/5 · Đúng ${g.score}. ${M.name} sẽ quay về bên nào? (A = Trái, B = Phải)`);
+  chips([{ label: '◀ Trái (A)', act: () => press('A') }, { label: 'Phải (B) ▶', act: () => press('B') }, { label: '↩ Thoát', act: () => press('C') }]);
+}
+function gameGuess(d) {
+  const g = UI.game; if (g.state !== 'ask') return;
+  g.guess = d; g.dir = rnd() < .5 ? -1 : 1; g.state = 'show'; g.t = Date.now();
+  const ok = g.dir === d; if (ok) g.score++; sfx(ok ? 'happy' : 'no');
+  setTimeout(() => {
+    if (UI.mode !== 'game') return;
+    g.round++;
+    if (g.round >= 5) {
+      const win = g.score >= 3; P.weight = Math.max(SP[P.sp].w, P.weight - 1);
+      if (win) { P.happy = Math.min(4, P.happy + 1); M.coins += 2; if (P.hunger > 0) { P.calls.need = null; P.needPen = false; } }
+      save(); updCoins(); g.state = 'end'; g.t = Date.now(); sfx(win ? 'win' : 'lose');
+      say(win ? `Thắng ${g.score}/5! <b>+1 vui</b>, +2 xu 🪙, -1g` : `Chỉ đúng ${g.score}/5… thua rồi. Thử lại nhé! (-1g)`);
+      chips([{ label: '🔁 Chơi lại', act: startGame }, { label: '↩ Xong', act: toIdle }]);
+    } else { g.state = 'ask'; gameChips(); }
+  }, 1300);
+}
+
+/* ---------------- BATTLE ---------------- */
+function lvNeed(lv) { return 15 + lv * 8; }
+const STB = { baby: 0, child: 0, teen: 1, adult: 2, enemy: 1 };
+const clampR = (x, a = .9, b = 1.1) => Math.max(a, Math.min(b, x));
+function fighter(id, lv, boss, st) {
+  const bt = SP[id].bt, m = boss ? 1.05 : 1, tier = st !== undefined ? st : (STB[SP[id].st] || 0);
+  const max = Math.round((30 + lv * 6 + tier * 8) * clampR(bt.hp / 50) * m);
+  return { id, lv, max, hp: max, atk: Math.round((8 + lv * 2 + tier * 2) * clampR(bt.atk / 11) * m), def: Math.round((4 + lv + tier) * clampR(bt.def / 8) * m), g: 0, boss };
+}
+function myFighter() {
+  const f = fighter(P.sp, P.bat.lv, false);
+  if (overweight()) f.atk = Math.round(f.atk * .8);
+  if (P.hunger <= 1) f.atk = Math.round(f.atk * .9);
+  if (P.bat.tonic) f.atk = Math.round(f.atk * 1.3);
+  return f;
+}
+function openBattleMenu() {
+  if (P.stage === 'baby') { scene_refuse(() => { toIdle(); say(`<b>${M.name}</b> còn bé quá, chưa đánh nhau được đâu!`); }); return; }
+  if (P.sick) { scene_refuse(() => { toIdle(); say('Đang ốm thì không chiến đấu được. Uống thuốc trước nhé!'); }); return; }
+  if (P.hunger === 0) { scene_refuse(() => { toIdle(); say('Đói quá không còn sức đánh! Cho ăn trước nhé.'); }); return; }
+  const b = P.bat, r = Math.min(b.rank, 4), boss = BOSSES[r];
+  const bossOk = b.rankWins >= 3 || b.rank >= 5;
+  openMenu('Chiến đấu', [
+    { label: '🤝 Giao hữu', desc: 'đối thủ ngang cấp, thắng được xu & kinh nghiệm', txt: 'GIAO HUU', act: () => startBattle(false) },
+    { label: `👑 Thách đấu Boss ${SP[boss.sp].n}`, desc: b.rank >= 5 ? 'đấu lại Boss mạnh nhất' : `thắng để lên hạng ${RANKS[r + 1]}`, txt: 'BOSS', dis: !bossOk, why: `Cần thắng thêm <b>${3 - b.rankWins}</b> trận giao hữu ở hạng ${RANKS[b.rank]} để mở Boss.`, act: () => startBattle(true) },
+  ], toIdle);
+}
+function startBattle(boss) {
+  const b = P.bat; let opp;
+  if (boss) { const B = BOSSES[Math.min(b.rank, 4)]; opp = fighter(B.sp, B.lv + (b.rank >= 5 ? 6 : 0), true, B.t); }
+  else {
+    const pool = PET_IDS.filter(id => SP[id].st !== 'baby' && id !== 'rongnhi' && (SP[id].st !== 'adult' || P.stage === 'adult' || rnd() < .3)).concat(['cua', 'doi']);
+    opp = fighter(pick(pool), Math.max(1, b.lv + ri(-1, 0)), false, STB[P.stage]);
+  }
+  UI.mode = 'battle'; UI.battle = { me: myFighter(), opp, sel: 0, phase: 'choose', mv: null, om: null, t: 0, hist: [], turn: 1, boss, fx: null };
+  M.dex[opp.id] = M.dex[opp.id] || 2;
+  sfx('evolve'); battleChips(`Đối thủ: <b>${SP[opp.id].n}</b> cấp ${opp.lv}${boss ? ' 👑' : ''}! Chọn chiêu.`);
+}
+const MOVES = { strong: { n: 'Đánh Mạnh', s: 'mStrong', d: 'thắng Đánh Nhanh' }, quick: { n: 'Đánh Nhanh', s: 'mQuick', d: 'thắng Phòng Thủ' }, guard: { n: 'Phòng Thủ', s: 'mGuard', d: 'phản đòn Đánh Mạnh' }, special: { n: 'Tuyệt Chiêu', s: 'mSpecial', d: 'sát thương cực lớn' }, potion: { n: 'Bình Máu', s: 'binh', d: 'hồi 50% máu' }, flee: { n: 'Bỏ chạy', s: 'mFlee', d: 'thua trận' } };
+function battleOpts() {
+  const B = UI.battle, L = ['strong', 'quick', 'guard'];
+  if (B.me.g >= 100) L.push('special');
+  if (M.items.binh > 0) L.push('potion');
+  L.push('flee'); return L;
+}
+function battleChips(pre) {
+  const B = UI.battle, L = battleOpts(); if (B.sel >= L.length) B.sel = 0;
+  const cur = MOVES[L[B.sel]];
+  say(`${pre ? pre + '<br>' : ''}Lượt ${B.turn} · Máu ${B.me.hp}/${B.me.max} vs ${B.opp.hp}/${B.opp.max} · Nộ ${B.me.g}% — <b>${cur.n}</b> (${cur.d})`);
+  chips(L.map((k, i) => ({ label: MOVES[k].n + (k === 'potion' ? ` ×${M.items.binh}` : ''), on: i === B.sel, act: () => { B.sel = i; battleGo(); } })));
+}
+function aiMove(B) {
+  const o = B.opp;
+  if (o.g >= 100 && rnd() < .75) return 'special';
+  if (B.boss && B.hist.length >= 2 && rnd() < .45) {
+    const cnt = { strong: 0, quick: 0, guard: 0 }; B.hist.slice(-4).forEach(m => { if (cnt[m] !== undefined) cnt[m]++; });
+    const fav = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    return { strong: 'guard', quick: 'strong', guard: 'quick' }[fav];
+  }
+  const r = rnd(); return r < .38 ? 'strong' : r < .72 ? 'quick' : 'guard';
+}
+const BEATS = { strong: 'quick', quick: 'guard', guard: 'strong' };
+function resolve(a, b) {
+  if (a === 'special' && b === 'special') return [2, 2];
+  if (a === 'special') return b === 'guard' ? [1.2, 0] : [2.5, .5];
+  if (b === 'special') return a === 'guard' ? [0, 1.2] : [.5, 2.5];
+  if (a === b) return a === 'guard' ? [0, 0] : [.6, .6];
+  if (BEATS[a] === b) return [a === 'guard' ? .9 : a === 'strong' ? 1.5 : 1.1, 0];
+  return [0, b === 'guard' ? .9 : b === 'strong' ? 1.5 : 1.1];
+}
+const dmg = (A, D, m) => m <= 0 ? 0 : Math.max(1, Math.round(A.atk * m * 12 / (12 + D.def) * (.85 + rnd() * .3)));
+function battleGo() {
+  const B = UI.battle; if (B.phase !== 'choose') return;
+  const mv = battleOpts()[B.sel];
+  if (mv === 'flee') { sfx('lose'); battleEnd(false, true); return; }
+  if (mv === 'potion') {
+    M.items.binh--; const h = Math.round(B.me.max * .5); B.me.hp = Math.min(B.me.max, B.me.hp + h);
+    B.mv = 'potion'; B.om = aiMove(B); B.phase = 'anim'; B.t = Date.now(); sfx('happy');
+    const m2 = B.om === 'guard' ? 0 : (B.om === 'special' ? 2 : 1), d2 = dmg(B.opp, B.me, m2 * .8);
+    if (B.om === 'special') B.opp.g = 0; else B.opp.g = Math.min(100, B.opp.g + 20);
+    B.fx = { a: 0, b: d2, txt: `Bạn hồi ${h} máu. ${SP[B.opp.id].n} dùng ${MOVES[B.om].n}${d2 ? ` gây ${d2} sát thương` : ''}.` };
+    afterBattleAnim(); return;
+  }
+  const om = aiMove(B); const [ma, mb] = resolve(mv, om);
+  const da = dmg(B.me, B.opp, ma), db = dmg(B.opp, B.me, mb);
+  B.mv = mv; B.om = om; B.phase = 'anim'; B.t = Date.now(); B.hist.push(mv);
+  B.me.g = mv === 'special' ? 0 : Math.min(100, B.me.g + 20 + (ma > mb ? 15 : 0));
+  B.opp.g = om === 'special' ? 0 : Math.min(100, B.opp.g + 20 + (mb > ma ? 15 : 0));
+  let t = `Bạn: <b>${MOVES[mv].n}</b> · Đối thủ: <b>${MOVES[om].n}</b>. `;
+  if (da && db) t += `Hai bên trúng đòn: bạn gây ${da}, nhận ${db}.`; else if (da) t += `Bạn gây <b>${da}</b> sát thương! 💥`; else if (db) t += `Bạn trúng đòn, mất <b>${db}</b> máu…`; else t += 'Cả hai cùng phòng thủ.';
+  B.fx = { a: da, b: db, txt: t };
+  sfx('whoosh'); setTimeout(() => { if (UI.battle === B && (da || db)) sfx('hit'); }, 650);
+  afterBattleAnim();
+}
+function afterBattleAnim() {
+  const B = UI.battle; say(B.fx.txt); chips([]);
+  setTimeout(() => {
+    if (UI.battle !== B) return;
+    B.opp.hp = Math.max(0, B.opp.hp - B.fx.a); B.me.hp = Math.max(0, B.me.hp - B.fx.b);
+    setTimeout(() => {
+      if (UI.battle !== B) return;
+      if (B.opp.hp <= 0 || B.me.hp <= 0) { battleEnd(B.opp.hp <= 0 && B.me.hp > 0 || (B.opp.hp <= 0 && B.me.hp <= 0 && rnd() < .5)); return; }
+      B.turn++; B.phase = 'choose'; battleChips(B.fx.txt);
+    }, 500);
+  }, 1100);
+}
+function battleEnd(win, fled) {
+  const B = UI.battle, b = P.bat; B.phase = 'end'; B.win = win; B.t = Date.now();
+  P.hunger = Math.max(0, P.hunger - 1); P.weight = Math.max(SP[P.sp].w, P.weight - 2); b.tonic = false;
+  let t;
+  if (win) {
+    const coins = (5 + B.opp.lv * 2) * (B.boss ? 3 : 1), exp = 10 + B.opp.lv * 3 * (B.boss ? 2 : 1);
+    M.coins += coins; b.exp += exp; b.wins++; M.totalWins++; P.happy = Math.min(4, P.happy + 1);
+    t = `🏆 <b>Chiến thắng!</b> +${coins} xu, +${exp} KN, +1 vui.`;
+    if (B.boss) { if (b.rank < 5) { b.rank++; b.rankWins = 0; M.bestRank = Math.max(M.bestRank, b.rank); t += ` Lên hạng <b>${RANKS[b.rank]}</b>! 🎖️`; } }
+    else b.rankWins++;
+    sfx('win');
+  } else {
+    b.losses++; b.exp += fled ? 0 : 4; P.happy = Math.max(0, P.happy - 1);
+    t = fled ? '🏃 Đã bỏ chạy… (-1 vui)' : `💫 Thua rồi… +4 KN, -1 vui. Luyện thêm nhé!`;
+    if (!fled) sfx('lose');
+  }
+  while (b.exp >= lvNeed(b.lv)) { b.exp -= lvNeed(b.lv); b.lv++; t += ` Lên cấp <b>${b.lv}</b>! ⬆️`; }
+  t += ' (-1 no, -2g)';
+  checkUnlocks(); save(); updCoins();
+  say(t); chips([{ label: '⚔ Đấu tiếp', act: () => { toIdle(); UI.sel = 7; activate('dau'); } }, { label: '↩ Xong', act: toIdle }]);
+}
+function checkUnlocks() {
+  PRESETS.forEach(p => {
+    if (M.owned.includes(p.id)) return;
+    if ((p.needWins && M.totalWins >= p.needWins) || (p.needRank && M.bestRank >= p.needRank)) { M.owned.push(p.id); toast('🎁 Mở khóa vỏ máy: ' + p.n); }
+  });
+}
+
+/* ---------------- SCENES (hoạt cảnh) ---------------- */
+function play(dur, draw, done) { UI.scene = { t0: Date.now(), dur, draw, done }; chips([]); }
+function petSpr() { return sprOf(P.sp); }
+const GROUND = 31;
+function drawPet(x, flip, dy = 0) { const s = petSpr(); spr(s, Math.round(x), GROUND - s.h + dy, flip, 1, SP[P.sp].bold); }
+function scene_eat(food, done) {
+  sfx('eat');
+  play(2400, (t) => {
+    const s = SPR[food], bite = Math.floor(t / 600);
+    const cols = Math.max(0, s.w - Math.round(bite * s.w / 3.2));
+    sprClip(s, 6, GROUND - s.h, cols);
+    const p = petSpr(); drawPet(20, false, (Math.floor(t / 300) % 2) ? 0 : -1);
+    if (Math.floor(t / 600) !== Math.floor((t - 100) / 600) && t % 600 < 110) sfx('eat');
+  }, done);
+}
+function scene_refuse(done) {
+  sfx('no'); play(1500, (t) => { const p = petSpr(); drawPet((LW - p.w) / 2, Math.floor(t / 200) % 2 === 0); txt('X', 4, 4, 2); }, done);
+}
+function scene_happy(done) {
+  sfx('happy'); play(1500, (t) => { const p = petSpr(); const up = Math.floor(t / 250) % 2; drawPet((LW - p.w) / 2, false, up ? -3 : 0); if (up) { spr(SPR.spark, 4, 6); spr(SPR.spark, 39, 6); } }, done);
+}
+function scene_clean(done) {
+  sfx('clean'); const had = UI._poopsBefore;
+  play(1800, (t) => {
+    const wx = LW - Math.floor(t / 1800 * (LW + 6));
+    const p = petSpr(); drawPet(6, false);
+    for (let y = 0; y < LH; y++) { px(wx + ((y >> 1) % 2), y); px(wx + 2 + ((y >> 1) % 2), y); }
+  }, () => { scene_happy(done); });
+}
+function scene_med(done) {
+  play(1800, (t) => {
+    const p = petSpr(), x = 26; const flash = t > 900 && Math.floor(t / 150) % 2;
+    if (!flash) drawPet(x, false);
+    const sx = Math.min(x - 12, -12 + t / 40); spr(SPR.syr, Math.round(sx), 18);
+    if (t > 900 && t % 300 < 50) sfx('btn');
+  }, done);
+}
+function scene_scold(right, done) {
+  sfx(right ? 'ok' : 'sad');
+  play(1800, (t) => {
+    const p = petSpr(), x = 22; drawPet(x, Math.floor(t / 300) % 2 === 0, right ? 0 : (Math.floor(t / 400) % 2));
+    spr(SPR.anger, 6, 6); if (Math.floor(t / 300) % 2) txt('!', 12, 4, 2);
+    if (!right) spr(SPR.cloud, x + 2, 2);
+  }, done);
+}
+function scene_hatch() {
+  sfx('hatch');
+  play(2600, (t) => {
+    if (t < 1600) { spr(Math.floor(t / 200) % 2 ? SPR.egg : SPR.eggc, 17 + (Math.floor(t / 150) % 2 ? 1 : 0), GROUND - 14); }
+    else { const s = SPR.bong; spr(s, 19, GROUND - s.h); if (Math.floor(t / 200) % 2) { spr(SPR.spark, 8, 8); spr(SPR.spark, 34, 8); } }
+  }, () => { toIdle(); say(`🐣 Trứng đã nở! Chào <b>${M.name}</b>! Bé đang đói và cần chơi đùa ngay.`); });
+}
+function scene_evolve(id) {
+  sfx('evolve'); const from = UI._prevSp || 'bong';
+  play(3000, (t) => {
+    const inv = Math.floor(t / 120) % 2 && t < 2000;
+    if (inv) clr(1);
+    const s = t < 1500 ? sprOf(from) : sprOf(id);
+    spr(s, Math.round((LW - s.w) / 2), GROUND - s.h, false, inv ? 0 : 1, SP[id].bold);
+  }, () => { toIdle(); say(`✨ <b>${M.name}</b> đã tiến hóa thành <b>${SP[id].n}</b>!`); });
+}
+
+/* ---------------- RENDER ---------------- */
+let lastMove = 0, lastDraw = 0, animT = 0;
+function render() {
+  const now = Date.now(); clr();
+  if (UI.scene) {
+    const sc = UI.scene, t = now - sc.t0;
+    if (t >= sc.dur) { UI.scene = null; flush(); sc.done && sc.done(); return; }
+    sc.draw(t); flush(); return;
+  }
+  if (P.phase === 'egg') { const w = Math.floor(now / 500) % 2; spr(SPR.egg, 17 + w, GROUND - 14); flush(); return; }
+  if (P.phase === 'dead') {
+    spr(SPR.tomb, 4, GROUND - 13); const gy = 6 + Math.round(Math.sin(now / 400) * 2); spr(SPR.ghost, 28, gy);
+    txt('RIP', 30, 22); flush(); return;
+  }
+  if (UI.clockUntil > now && UI.mode === 'idle') { const d = new Date(gnow() + M.clockOff); const s = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); txtC(s, 9, 2); if (Math.floor(now / 500) % 2) rect(23, 12, 2, 2, 0), rect(23, 16, 2, 2, 0); flush(); return; }
+  if (UI.mode === 'menu') { drawMenu(); flush(); return; }
+  if (UI.mode === 'stats') { drawStats(); flush(); return; }
+  if (UI.mode === 'game') { drawGame(now); flush(); return; }
+  if (UI.mode === 'battle') { drawBattle(now); flush(); return; }
+  // idle
+  if (P.asleep && !P.light) { clr(1); const z = Math.floor(now / 600) % 3; for (let i = 0; i <= z; i++) txt('Z', 18 + i * 6, 16 - i * 5, 1, 0); flush(); return; }
+  if (!P.light) { clr(1); flush(); return; }
+  const s = petSpr(), maxX = LW - s.w - (P.poops ? (P.poops > 2 ? 16 : 8) : 0);
+  if (P.asleep) { UI.petX = Math.min(UI.petX, maxX); drawPet(UI.petX, UI.face); const z = Math.floor(now / 600) % 3; for (let i = 0; i <= z; i++) txt('Z', Math.min(40, UI.petX + s.w) + i * 3 - 4, 10 - i * 4); }
+  else {
+    if (now - lastMove > 600) {
+      lastMove = now; const r = rnd();
+      if (r < .35) { UI.face = !UI.face; } else if (r < .85) UI.petX += UI.face ? 2 : -2; UI.bob = rnd() < .5 ? -1 : 0;
+      UI.petX = Math.max(0, Math.min(maxX, UI.petX)); if (UI.petX <= 0) UI.face = true; if (UI.petX >= maxX) UI.face = false;
+    }
+    UI.petX = Math.max(0, Math.min(maxX, UI.petX));
+    drawPet(UI.petX, UI.face, UI.bob);
+  }
+  for (let i = 0; i < P.poops; i++) { const col = i >> 1, row = i % 2; spr(SPR.poop, LW - 7 - col * 8, GROUND - 6 - row * 7 + (Math.floor(now / 400 + i) % 2 ? 0 : 0)); if (Math.floor(now / 500 + i) % 2) px(LW - 4 - col * 8, GROUND - 8 - row * 7); }
+  if (P.sick) spr(SPR.skull, LW - 8, 1);
+  if (P.calls.disc && Math.floor(now / 400) % 2) txt('!', 1, 1);
+  flush();
+}
+function drawMenu() {
+  const m = UI.menu, it = m.items[m.i];
+  if (it.spr) {
+    const s = SPR[it.spr]; spr(s, Math.round((LW - s.w) / 2), Math.round((LH - s.h) / 2) + 2);
+    if (m.items.length > 1) { spr(SPR.arrowL, 3, 15); spr(SPR.arrowR, LW - 6, 15); }
+    txt(`${m.i + 1}/${m.items.length}`, 1, 1);
+  } else {
+    const start = Math.max(0, Math.min(m.i - 1, m.items.length - 3));
+    m.items.slice(start, start + 3).forEach((o, j) => { const y = 3 + j * 9, i = start + j; if (i === m.i) spr(SPR.arrowR, 2, y); txt(o.txt || '?', 8, y, 1); if (o.dis) rect(8, y + 2, tw(o.txt), 1); });
+  }
+}
+function hearts(n, y) { for (let i = 0; i < 4; i++) spr(i < n ? SPR.hf : SPR.he, 3 + i * 11, y); }
+function drawStats() {
+  const pg = UI.stats, b = P.bat;
+  if (pg === 0) { txt('TUOI', 1, 2); txt(String(Math.floor(P.ageMin / 1440)), 30, 2); txt('CAN', 1, 12); txt(P.weight + 'G', 30, 12); txt('THE HE', 1, 22); txt(String(M.gen), 30, 22); }
+  else if (pg === 1) { txt('NO', 1, 2); hearts(P.hunger, 14); }
+  else if (pg === 2) { txt('VUI', 1, 2); hearts(P.happy, 14); }
+  else if (pg === 3) { txt('KY LUAT', 1, 2); box(2, 14, 44, 8); rect(4, 16, Math.round(40 * P.disc / 100), 4); }
+  else if (pg === 4) { txt('LV' + b.lv, 1, 2); txt('W' + b.wins, 1, 12); txt('L' + b.losses, 24, 12); txt('EXP', 1, 22); box(16, 22, 30, 5); rect(17, 23, Math.round(28 * b.exp / lvNeed(b.lv)), 3); }
+  else { txt('XU', 1, 2); txt(String(Math.min(99999, M.coins)), 1, 12, 2); }
+}
+function drawGame(now) {
+  const g = UI.game, s = petSpr(), x = Math.round((LW - s.w) / 2);
+  txt(`${Math.min(g.round + (g.state === 'show' ? 1 : 0), 5)}/5`, 1, 1); txt(String(g.score), LW - 4, 1);
+  if (g.state === 'ask') { const lookL = Math.floor(now / 350) % 2; drawPet(x, lookL === 0); spr(SPR.arrowL, 2, 18); spr(SPR.arrowR, LW - 5, 18); }
+  else if (g.state === 'show') { const off = Math.min(6, Math.floor((now - g.t) / 80)); drawPet(x + g.dir * off, g.dir > 0); if (g.dir === g.guess) { if (Math.floor(now / 200) % 2) spr(SPR.spark, g.dir > 0 ? 4 : 39, 10); } else spr(SPR.cloud, x + g.dir * off + 2, 8); }
+  else { const win = g.score >= 3; drawPet(x, false, win && Math.floor(now / 250) % 2 ? -3 : 0); if (win) { spr(SPR.spark, 4, 8); spr(SPR.spark, 39, 8); } else spr(SPR.cloud, x + 2, 4); }
+}
+function hpBar(x, f) { box(x, 1, 21, 4); rect(x + 1, 2, Math.round(19 * f.hp / f.max), 2); for (let i = 0; i < 5; i++) if (f.g >= (i + 1) * 20) px(x + 1 + i * 4, 6), px(x + 2 + i * 4, 6); }
+function drawBattle(now) {
+  const B = UI.battle, ms = petSpr(), os = sprOf(B.opp.id);
+  hpBar(1, B.me); hpBar(26, B.opp);
+  let mx = 1, ox = LW - os.w - 1, mBlink = false, oBlink = false, proj = null;
+  if (B.phase === 'anim') {
+    const t = now - B.t;
+    if (t < 450) { spr(SPR[MOVES[B.mv].s], 6, 9); spr(SPR[MOVES[B.om].s], LW - 11, 9); }
+    else if (t < 1100) {
+      const k = (t - 450) / 650;
+      if (B.fx.a) { mx += Math.round(Math.sin(k * Math.PI) * 5); proj = { x: Math.round(mx + ms.w + k * (ox - mx - ms.w)), y: 20 }; }
+      if (B.fx.b) { ox -= Math.round(Math.sin(k * Math.PI) * 5); proj = proj || { x: Math.round(ox - k * (ox - mx - ms.w)), y: 20 }; }
+    } else { if (B.fx.a) oBlink = Math.floor(t / 90) % 2 === 0; if (B.fx.b) mBlink = Math.floor(t / 90) % 2 === 0; }
+  } else if (B.phase === 'choose') {
+    const mv = battleOpts()[B.sel]; if (Math.floor(now / 400) % 2) spr(SPR[MOVES[mv].s], 6, 9);
+  } else if (B.phase === 'end') {
+    if (B.win) { oBlink = true; if (Math.floor(now / 250) % 2) { spr(SPR.spark, 20, 10); } } else { mBlink = Math.floor(now / 500) % 2 === 0; spr(SPR.cloud, 4, 8); }
+  }
+  if (!mBlink) spr(ms, mx, GROUND - ms.h, true, 1, SP[P.sp].bold);
+  if (!oBlink) spr(os, ox, GROUND - os.h, false, 1, SP[B.opp.id].bold);
+  if (proj) { rect(proj.x, proj.y, 3, 3); }
+}
+
+/* ---------------- INPUT ---------------- */
+function press(k) {
+  ac();
+  const el = $('b' + k); if (el) { el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 110); }
+  if (UI.scene) return;
+  sfx('btn');
+  if (P.phase === 'dead') { if (k === 'B') newEggFlow(); return; }
+  if (P.phase === 'egg') return;
+  const m = UI.mode;
+  if (m === 'idle') {
+    if (k === 'A') { UI.sel = (UI.sel + 1) % ICON_KEYS.length; say(`Đã chọn: <b>${ICON_NAMES[ICON_KEYS[UI.sel]]}</b> — bấm <b>B</b> để dùng`); idleChips(); }
+    else if (k === 'B') { if (UI.sel >= 0) activate(ICON_KEYS[UI.sel]); else UI.clockUntil = Date.now() + 3000; }
+    else { UI.sel = -1; msgDefault = true; idleChips(); refreshMsg(); }
+  } else if (m === 'menu') {
+    const M2 = UI.menu;
+    if (k === 'A') { M2.i = (M2.i + 1) % M2.items.length; menuChips(); }
+    else if (k === 'B') menuPick();
+    else (M2.onBack || toIdle)();
+  } else if (m === 'stats') {
+    if (k === 'C') toIdle(); else { UI.stats = (UI.stats + 1) % STAT_PAGES; statChips(); }
+  } else if (m === 'game') {
+    const g = UI.game;
+    if (k === 'C') { toIdle(); return; }
+    if (g.state === 'ask') gameGuess(k === 'A' ? -1 : 1);
+    else if (g.state === 'end') { if (k === 'B') startGame(); else toIdle(); }
+  } else if (m === 'battle') {
+    const B = UI.battle;
+    if (B.phase === 'choose') { if (k === 'A') { B.sel = (B.sel + 1) % battleOpts().length; battleChips(); } else if (k === 'B') battleGo(); else { B.sel = battleOpts().length - 1; battleChips('Bấm B để xác nhận <b>bỏ chạy</b>.'); } }
+    else if (B.phase === 'end') { toIdle(); }
+  }
+  paintIcons();
+}
+['A', 'B', 'C'].forEach(k => $('b' + k).addEventListener('pointerdown', e => { e.preventDefault(); press(k); }));
+lcd.addEventListener('pointerdown', e => { e.preventDefault(); press('B'); });
+document.addEventListener('keydown', e => {
+  if ($('modal').classList.contains('show')) { if (e.key === 'Escape') closeModal(); return; }
+  const k = e.key.toLowerCase();
+  if (['a', '1', 'arrowleft', 'arrowdown'].includes(k)) press('A');
+  else if (['s', '2', 'enter', ' ', 'arrowright'].includes(k)) press('B');
+  else if (['d', '3', 'escape', 'backspace', 'arrowup'].includes(k)) press('C');
+  else return; e.preventDefault();
+});
+
+/* ---------------- MODALS ---------------- */
+function openModal(html) { $('sheet').innerHTML = html; $('sheet').scrollTop = 0; $('modal').classList.add('show'); }
+function closeModal() { $('modal').classList.remove('show'); }
+$('modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') closeModal(); });
+const head = t => `<h2>${t}<button class="x" onclick="closeModal()">✕</button></h2>`;
+function sprCanvas(s, scale = 3, pad = 2, bold) {
+  const W = s.w + (bold ? 1 : 0) + pad * 2, H = s.h + pad * 2, size = Math.max(W, H), c = document.createElement('canvas');
+  c.width = size; c.height = size; const x = c.getContext('2d'); x.fillStyle = '#22301c';
+  const ox = Math.floor((size - s.w) / 2), oy = Math.floor((size - s.h) / 2);
+  for (let r = 0; r < s.h; r++) for (let cc = 0; cc < s.w; cc++) if (s.d[r][cc] === '#') { x.fillRect(ox + cc, oy + r, 1, 1); if (bold) x.fillRect(ox + cc + 1, oy + r, 1, 1); }
+  return c;
+}
+function updCoins() { $('coins').textContent = '🪙 ' + M.coins; }
+function openShop() {
+  let h = head('🛒 Cửa hàng') + `<p>Bạn có <b>${M.coins}</b> xu. Kiếm xu bằng cách thắng <b>chiến đấu</b> và <b>trò chơi đoán hướng</b>.</p><h3>Đồ dùng</h3><div id="shopItems"></div><h3>Vỏ máy đặc biệt</h3><div id="shopShells"></div>`;
+  openModal(h);
+  const host = $('shopItems');
+  ['kem', 'ga', 'binh', 'set'].forEach(k => {
+    const f = FOODS[k], d = document.createElement('div'); d.className = 'item';
+    d.appendChild(sprCanvas(SPR[f.spr]));
+    d.insertAdjacentHTML('beforeend', `<div class="t"><b>${f.n}</b>${f.d} · đang có: ${M.items[k] || 0}</div><button class="pbtn" ${M.coins < f.shop ? 'disabled' : ''}>${f.shop} 🪙</button>`);
+    d.querySelector('button').onclick = () => { if (M.coins < f.shop) return; M.coins -= f.shop; M.items[k] = (M.items[k] || 0) + 1; sfx('coin'); save(); updCoins(); openShop(); };
+    host.appendChild(d);
+  });
+  const sh = $('shopShells');
+  PRESETS.filter(p => p.price).forEach(p => {
+    const own = M.owned.includes(p.id), d = document.createElement('div'); d.className = 'item';
+    d.insertAdjacentHTML('beforeend', `<div style="width:40px">${shellSVG(p, { w: 40, h: 48, nochain: 1 })}</div><div class="t"><b>${p.n}</b>${own ? 'Đã sở hữu' : 'Vỏ máy cao cấp'}</div><button class="pbtn" ${own || M.coins < p.price ? 'disabled' : ''}>${own ? '✔' : p.price + ' 🪙'}</button>`);
+    d.querySelector('button').onclick = () => { if (own || M.coins < p.price) return; M.coins -= p.price; M.owned.push(p.id); sfx('coin'); save(); updCoins(); toast('Đã mua vỏ ' + p.n); openShop(); };
+    sh.appendChild(d);
+  });
+}
+function openDex() {
+  let h = head('📖 Sổ thú') + `<p>Gặp được: <b>${PET_IDS.filter(i => M.dex[i] === 1).length}/${PET_IDS.length}</b> loài nuôi. Cách chăm sóc quyết định thú tiến hóa thành con nào!</p><div class="grid dex" id="dexG"></div><h3>Đối thủ & Boss</h3><div class="grid dex" id="dexE"></div><div class="row" style="margin-top:12px"><button class="pbtn sec" onclick="openGrave()">🪦 Nghĩa trang (${M.grave.length})</button></div>`;
+  openModal(h);
+  const add = (host, id, known) => {
+    const d = document.createElement('div'); d.className = 'card';
+    const c = sprCanvas(sprOf(id), 3, 3, SP[id].bold); if (!known) c.style.opacity = '.15';
+    d.appendChild(c); d.insertAdjacentHTML('beforeend', `<b>${known ? SP[id].n : '???'}</b><div style="opacity:.75;font-size:11px;margin-top:2px">${known ? (SP[id].d || ('Boss / đối thủ' + (BOSSES.find(b => b.sp === id) ? ' hạng ' + RANKS[BOSSES.findIndex(b => b.sp === id)] : ''))) : ({ baby: 'Em bé', child: 'Trẻ con', teen: 'Thiếu niên', adult: 'Trưởng thành', enemy: 'Đối thủ' })[SP[id].st]}</div>`);
+    $(host).appendChild(d);
+  };
+  PET_IDS.forEach(id => add('dexG', id, M.dex[id] === 1));
+  ['cua', 'doi', 'robot', 'longden', 'vuatrung'].forEach(id => add('dexE', id, !!M.dex[id]));
+}
+function openGrave() {
+  let h = head('🪦 Nghĩa trang') + (M.grave.length ? M.grave.map(g => `<div class="item"><div class="t"><b>${g.name} · ${SP[g.sp] ? SP[g.sp].n : '?'}</b>Thế hệ ${g.gen} · ${g.age} tuổi · ${g.w || 0} trận thắng · mất vì ${g.cause}</div></div>`).join('') : '<p>Chưa có thú nào ra đi. Hãy chăm sóc thật tốt nhé!</p>');
+  openModal(h);
+}
+let shellEdit = null;
+function openSettings() {
+  const c = M.shell;
+  let h = head('⚙️ Cài đặt') + `
+  <h3>Tên thú</h3><div class="row"><input type="text" id="petName" maxlength="14" value="${M.name.replace(/"/g, '')}"><button class="pbtn" id="saveName">Lưu</button></div>
+  <h3>Vỏ máy</h3><div class="grid" id="shellGrid"></div>
+  <h3>Tùy chỉnh vỏ đang dùng</h3>
+  <div class="row"><span style="width:70px">Hình dáng</span>${Object.keys(SHAPES).map(k => `<button class="chip ${c.shape === k ? 'on' : ''}" data-shape="${k}">${SHAPES[k].n}</button>`).join('')}</div>
+  <div class="row"><span style="width:70px">Màu vỏ</span>${SWATCH.map(s => `<div class="sw ${c.base === s ? 'on' : ''}" data-base="${s}" style="background:${s}"></div>`).join('')}</div>
+  <div class="row"><span style="width:70px">Mặt trong</span>${SWATCH.map(s => `<div class="sw ${c.plate === s ? 'on' : ''}" data-plate="${s}" style="background:${s}"></div>`).join('')}</div>
+  <div class="row"><span style="width:70px">Nút bấm</span>${SWATCH.map(s => `<div class="sw ${c.btn === s ? 'on' : ''}" data-btn="${s}" style="background:${s}"></div>`).join('')}</div>
+  <h3>Âm thanh</h3><div class="row"><button class="pbtn ${M.sound ? '' : 'sec'}" id="sndT">${M.sound ? '🔊 Bật' : '🔇 Tắt'}</button><input type="range" id="vol" min="0" max="1" step="0.05" value="${M.vol}"></div>
+  <h3>Đồng hồ trong máy</h3><div class="row"><span id="clk"></span><button class="pbtn sec" id="cm">−1 giờ</button><button class="pbtn sec" id="cp">+1 giờ</button><button class="pbtn sec" id="c0">Theo giờ thật</button></div>
+  <p style="opacity:.7;font-size:12px">Giờ ngủ của thú tính theo đồng hồ này. Ví dụ bạn đi làm ban ngày, có thể lệch giờ để thú ngủ lúc bạn bận.</p>
+  <h3>Bắt đầu lại</h3><div class="row"><button class="pbtn red" id="reset">🥚 Bỏ thú hiện tại & ấp trứng mới</button></div>
+  <p style="opacity:.7;font-size:12px">Xu, đồ, vỏ máy và sổ thú được giữ lại qua các thế hệ.</p>`;
+  openModal(h);
+  const g = $('shellGrid');
+  PRESETS.forEach(p => {
+    const locked = (p.price || p.needWins || p.needRank) && !M.owned.includes(p.id);
+    const d = document.createElement('div'); d.className = 'card' + (M.shell.id === p.id ? ' on' : '');
+    d.innerHTML = shellSVG(p, { btns: 1, nochain: 1 }) + `<div>${p.n}</div><div style="opacity:.6;font-size:10px">${THEMES[p.theme]}</div>` + (locked ? `<div class="lock">🔒<span>${p.price ? p.price + ' xu (Cửa hàng)' : p.needWins ? `Thắng ${p.needWins} trận (${M.totalWins}/${p.needWins})` : 'Đạt hạng ' + RANKS[p.needRank]}</span></div>` : '');
+    d.onclick = () => { if (locked) { sfx('no'); return; } M.shell = { ...p }; applyShell(); save(); sfx('ok'); openSettings(); };
+    g.appendChild(d);
+  });
+  $('saveName').onclick = () => { const v = $('petName').value.trim(); if (v) { M.name = v; save(); toast('Đã đổi tên: ' + v); refreshMsg(); } };
+  document.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => { M.shell.shape = b.dataset.shape; applyShell(); save(); openSettings(); });
+  ['base', 'plate', 'btn'].forEach(k => document.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { M.shell[k] = b.dataset[k]; applyShell(); save(); openSettings(); }));
+  $('sndT').onclick = () => { M.sound = !M.sound; save(); openSettings(); sfx('ok'); };
+  $('vol').oninput = e => { M.vol = +e.target.value; save(); };
+  $('vol').onchange = () => sfx('ok');
+  const showClk = () => { const d = new Date(gnow() + M.clockOff); $('clk').textContent = '🕒 ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); };
+  showClk();
+  $('cm').onclick = () => { M.clockOff -= HOUR; save(); showClk(); };
+  $('cp').onclick = () => { M.clockOff += HOUR; save(); showClk(); };
+  $('c0').onclick = () => { M.clockOff = 0; save(); showClk(); };
+  let armed = false;
+  $('reset').onclick = () => { if (!armed) { armed = true; $('reset').textContent = '⚠️ Bấm lần nữa để xác nhận'; return; } closeModal(); newEgg(); };
+}
+function openHelp() {
+  openModal(head('❓ Hướng dẫn') + `
+  <p><b>Điều khiển:</b> Nút <b>A</b> chuyển biểu tượng, <b>B</b> chọn, <b>C</b> hủy/quay lại. Bạn cũng có thể bấm thẳng vào biểu tượng trên màn hình hoặc các nút bên dưới. Bàn phím: A / S / D.</p>
+  <p><b>Thời gian thật:</b> Thú sống theo giờ thật, kể cả khi bạn tắt trang. Hãy ghé thăm thường xuyên!</p>
+  <h3>Các biểu tượng</h3>
+  <p>🍚 <b>Cho ăn</b>: Cơm tăng độ no; bánh tăng độ vui nhưng dễ béo. Ăn quá nhiều đồ ngọt dễ đau bụng.<br>
+  💡 <b>Đèn</b>: Tắt đèn khi thú ngủ, nếu không sẽ tính 1 lỗi chăm sóc.<br>
+  ⚽ <b>Chơi</b>: Đoán thú quay trái hay phải. Đúng 3/5 lượt thì thú vui hơn và giảm cân.<br>
+  💉 <b>Thuốc</b>: Khi thấy 💀, cho uống thuốc (thú lớn cần 2 liều).<br>
+  🛁 <b>Dọn vệ sinh</b>: Dọn 💩. Để phân bẩn lâu thú dễ ốm, 4 bãi là ốm ngay.<br>
+  📊 <b>Chỉ số</b>: Tuổi, cân nặng, độ no, độ vui, kỷ luật, chiến đấu, xu.<br>
+  📣 <b>Kỷ luật</b>: Khi biểu tượng <b>Gọi</b> sáng mà thú không đói, không buồn, tức là thú đang làm nũng. Hãy la mắng để tăng kỷ luật. La oan thì thú buồn.<br>
+  ⚔️ <b>Chiến đấu</b>: Đánh theo lượt với máy.</p>
+  <h3>Luật chiến đấu</h3>
+  <p><b>Đánh Mạnh</b> thắng Đánh Nhanh · <b>Đánh Nhanh</b> thắng Phòng Thủ · <b>Phòng Thủ</b> phản đòn Đánh Mạnh. Đánh trúng nhau sẽ đầy thanh <b>Nộ</b>. Nộ đủ 100% thì mở <b>Tuyệt Chiêu</b> (chỉ Phòng Thủ chặn được một phần). Ai hết máu trước thì thua.<br>
+  <b>Thắng</b>: nhận xu, kinh nghiệm để lên cấp, +1 vui. Thắng 3 trận giao hữu sẽ mở <b>Boss</b>. Hạ Boss để lên hạng (Đồng → Bạc → Vàng → Kim Cương → Huyền Thoại → Vô Địch) và mở khóa vỏ máy hiếm. Thắng nhiều còn giúp mở khóa một dạng tiến hóa <b>bí mật</b>.<br>
+  Mỗi trận tốn 1 độ no và giảm 2g. Thú béo hoặc đói sẽ đánh yếu hơn.</p>
+  <h3>Vòng đời</h3>
+  <p>Trứng → Em bé (1 giờ) → Trẻ con (đến 1 ngày tuổi) → Thiếu niên (đến 3 ngày tuổi) → Trưởng thành. Số <b>lỗi chăm sóc</b> và độ <b>kỷ luật</b> quyết định thú thành con gì. Thú chết nếu đói quá 12 giờ, ốm 10 giờ không chữa, hoặc khi già. Chăm càng tốt thì sống càng lâu.</p>`);
+}
+$('nShop').onclick = () => { ac(); openShop(); };
+$('nDex').onclick = () => { ac(); openDex(); };
+$('nSet').onclick = () => { ac(); openSettings(); };
+$('nHelp').onclick = () => { ac(); openHelp(); };
+
+function newEggFlow() {
+  openModal(head('🥚 Ấp trứng mới') + `<p>Đặt tên cho bé sắp nở:</p><div class="row"><input type="text" id="nn" maxlength="14" value="${pick(['Bé Bông', 'Mochi', 'Tí Nị', 'Bột Mì', 'Su Su', 'Kẹo Dẻo', 'Bánh Bao'])}"><button class="pbtn" id="go">Ấp trứng!</button></div>`);
+  $('go').onclick = () => { const v = $('nn').value.trim(); if (v) M.name = v; closeModal(); newEgg(); };
+}
+function newEgg() { P = newPet(gnow()); UI.scene = null; save(); toIdle(); say(`Một quả trứng mới! 🥚 <b>${M.name}</b> sẽ nở sau khoảng ${HATCH_MIN} phút.`); }
+
+/* ---------------- SHELL APPLY & LAYOUT ---------------- */
+function applyShell() {
+  $('shellHost').innerHTML = shellSVG(M.shell);
+  const pos = { A: [92, 294], B: [150, 304], C: [208, 294] };
+  for (const k in pos) { const b = $('b' + k); b.style.left = (pos[k][0] - 13) + 'px'; b.style.top = (pos[k][1] - 13) + 'px'; b.style.background = M.shell.btn;
+    const l = $('l' + k); l.style.left = (pos[k][0] - 24) + 'px'; l.style.top = (pos[k][1] + 16) + 'px';
+    const ink = shellInk(M.shell); l.style.color = ink.fg; l.style.textShadow = `0 0 3px ${ink.halo}, 0 0 2px ${ink.halo}`; }
+}
+function layout() {
+  const w = $('stageWrap'), sc = Math.min(w.clientWidth / 300, w.clientHeight / 360, 1.6);
+  $('dev').style.transform = `scale(${sc})`;
+}
+window.addEventListener('resize', layout);
+
+/* ---------------- MAIN ---------------- */
+function boot() {
+  const had = load();
+  buildIcons(); applyShell(); layout(); updCoins();
+  const before = P.t, n = simulate();
+  LIVE = true;
+  toIdle();
+  if (!had) { say(`Chào bạn! Đây là quả trứng của <b>${M.name}</b> 🥚 Trứng sẽ nở sau khoảng 1 phút. Bấm <b>❓ Hướng dẫn</b> để xem cách chơi.`); }
+  else if (n > 20) {
+    const h = Math.floor(n / 60), m = n % 60, uniq = [...new Set(awayLog)];
+    say(`Bạn đã vắng ${h ? h + ' giờ ' : ''}${m} phút.${uniq.length ? ' Trong lúc đó: ' + uniq.slice(0, 5).join(', ') + '.' : ''}`);
+  }
+  checkUnlocks(); save();
+  setInterval(() => {
+    const n2 = simulate(); if (n2) { save(); updCoins(); }
+    if (P.phase === 'dead' && UI.mode !== 'idle' && !UI.scene) toIdle();
+    if (UI.mode === 'idle' && !UI.scene) { refreshMsg(); if (!$('chips').children.length || P.phase === 'dead') idleChips(); }
+    paintIcons();
+  }, 500);
+  // chuông gọi lặp lại khi cần chăm sóc
+  setInterval(() => { if (P.phase === 'alive' && anyCall() && !UI.scene && !document.hidden) sfx('call'); }, 25000);
+  (function loop() { const now = Date.now(); if (now - lastDraw > 90) { lastDraw = now; UI._prevSp = UI._prevSp; render(); } requestAnimationFrame(loop); })();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { LIVE = false; awayLog.length = 0; const n3 = simulate(); LIVE = true; if (n3 > 20) { const u = [...new Set(awayLog)]; say(`Bạn vừa quay lại sau ${Math.round(n3 / 60 * 10) / 10} giờ.${u.length ? ' ' + u.slice(0, 4).join(', ') + '.' : ''}`); } save(); } });
+  window.addEventListener('pagehide', save);
+}
+// ghi nhớ loài trước khi tiến hóa để hoạt cảnh biến hình
+const _evolveTo = evolveTo;
+boot();
+window.G = { get P() { return P; }, get M() { return M; }, get UI() { return UI; }, press, tapIcon, simulate, save, SPEED, die, getSick, evolveTo };
+</script>
+</body>
+</html>
