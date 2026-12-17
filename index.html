@@ -17,9 +17,7 @@
   --bg:light-dark(#F5F5F7,#000);--surface:light-dark(#fff,#1C1C1E);--ink:light-dark(#1D1D1F,#F5F5F7);
   --muted:light-dark(#6E6E73,#98989D);--line:light-dark(#D2D2D7,#38383A);--fill:light-dark(#E8E8ED,#2C2C2E);
   --accent:light-dark(#0066CC,#2997FF);
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Be Vietnam Pro",system-ui,"Segoe UI",Roboto,sans-serif;
-  --lg-a:.04;--lg-blur:.5px;--lg-sat:1.6;--lg-ink:#1D1D1F;
-  --lg-ty:.478;--lg-tx:.147;--lg-by:.351;--lg-bx:.240}
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Be Vietnam Pro",system-ui,"Segoe UI",Roboto,sans-serif;}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-tap-highlight-color:transparent}
@@ -30,36 +28,39 @@ a{color:var(--accent)}
 .ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:light-dark(.5,.35);
   background:radial-gradient(40vw 40vw at 8% 12%,#7b3fe455,transparent 70%),radial-gradient(36vw 36vw at 0% 85%,#2b7fd644,transparent 70%)}
 
-/* ---- Liquid Glass (skill liquid-glass-html, mức trong suốt cao nhất) ---- */
-:where(.lg-glass,.lg-frost){position:relative}
-.lg-glass,.lg-frost{--lg-r:16px;background:rgba(255,255,255,var(--lg-a));color:var(--lg-ink);
-  border:.65px solid transparent;
-  box-shadow:0 6px 18px rgba(0,0,0,.14);
+/* ---- Liquid Glass (skill liquid-glass-html-v2) ---- */
+:root{--lg-rgb:0,0,0;--lg-a:0.43;--lg-blur:0.5px;--lg-sat:1.6;--lg-bri:0.9;--lg-fb:14px;--lg-ink:#ffffff;--lg-ink-d:#ffffff;
+  /* đường sáng: trên 65% cung, dưới 55% cung */
+  --lg-ty:0.478;--lg-tx:0.147;--lg-by:0.351;--lg-bx:0.24;--lg-ta:0.5;--lg-ba:0.55;--lg-tw:0.65px;--lg-bw:0.65px;
+  --lg-sh:0 6px 18px rgba(0,0,0,0.14)}
+:where(.lg-glass,.lg-frost){position:relative} /* specificity 0 → rule absolute/fixed của trang vẫn thắng */
+.lg-glass,.lg-frost{--lg-r:16px;background:rgba(var(--lg-rgb),var(--lg-a));color:var(--lg-ink);
+  border:var(--lg-tw) solid transparent;box-shadow:var(--lg-sh);
   -webkit-backdrop-filter:blur(calc(var(--lg-blur) + 6px)) saturate(var(--lg-sat));
   backdrop-filter:blur(calc(var(--lg-blur) + 6px)) saturate(var(--lg-sat))}
-html.lg-on .lg-glass.lg{-webkit-backdrop-filter:var(--lgf) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.05);
-  backdrop-filter:var(--lgf) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.05)}
-.lg-frost{-webkit-backdrop-filter:blur(calc(var(--lg-blur) + 14px)) saturate(1.3);backdrop-filter:blur(calc(var(--lg-blur) + 14px)) saturate(1.3)}
-/* 2 đường sáng: trên 65% cung bo, dưới 55% cung bo, tắt dần về 2 đầu */
-:is(.lg-glass,.lg-frost)::before,:is(.lg-glass,.lg-frost)::after{content:"";position:absolute;inset:-.65px;padding:.65px;
+html.lg-on .lg-glass.lg{-webkit-backdrop-filter:var(--lgf) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bri));
+  backdrop-filter:var(--lgf) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bri))}
+.lg-frost{-webkit-backdrop-filter:blur(calc(var(--lg-blur) + var(--lg-fb))) saturate(1.3);backdrop-filter:blur(calc(var(--lg-blur) + var(--lg-fb))) saturate(1.3)}
+:is(.lg-glass,.lg-frost)::before,:is(.lg-glass,.lg-frost)::after{content:"";position:absolute;inset:calc(-1*var(--w));padding:var(--w);
   border-radius:inherit;pointer-events:none;
   -webkit-mask:linear-gradient(90deg,transparent calc(var(--lg-r)*var(--fx)),#000 calc(var(--lg-r)*1.15),#000 calc(100% - var(--lg-r)*1.15),transparent calc(100% - var(--lg-r)*var(--fx))),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:source-in,xor;
   mask:linear-gradient(90deg,transparent calc(var(--lg-r)*var(--fx)),#000 calc(var(--lg-r)*1.15),#000 calc(100% - var(--lg-r)*1.15),transparent calc(100% - var(--lg-r)*var(--fx))),linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   mask-composite:intersect,exclude}
-:is(.lg-glass,.lg-frost)::before{--fx:var(--lg-tx);background:linear-gradient(180deg,rgba(255,255,255,.5) 0 calc(var(--lg-r)*var(--lg-ty)),transparent 0)}
-:is(.lg-glass,.lg-frost)::after{--fx:var(--lg-bx);background:linear-gradient(0deg,rgba(255,255,255,.25) 0 calc(var(--lg-r)*var(--lg-by)),transparent 0)}
-html[data-scene="dark"] :is(.lg-glass,.lg-frost){color:#fff}
-.on-color.lg-glass{color:#fff}
-@media (prefers-reduced-transparency:reduce){.lg-glass,.lg-frost{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--surface)}}
+:is(.lg-glass,.lg-frost)::before{--w:var(--lg-tw);--fx:var(--lg-tx);background:linear-gradient(180deg,rgba(255,255,255,var(--lg-ta)) 0 calc(var(--lg-r)*var(--lg-ty)),transparent 0)}
+:is(.lg-glass,.lg-frost)::after{--w:var(--lg-bw);--fx:var(--lg-bx);background:linear-gradient(0deg,rgba(255,255,255,var(--lg-ba)) 0 calc(var(--lg-r)*var(--lg-by)),transparent 0)}
+html[data-scene="dark"] :is(.lg-glass,.lg-frost){color:var(--lg-ink-d)}
+@media (prefers-reduced-transparency:reduce){.lg-glass,.lg-frost{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(var(--lg-rgb),.85)}}
+/* Trên kính tối: chữ phụ và icon dùng trắng, ô nhập giữ nền đặc */
+.side,.sheet{--muted:rgba(255,255,255,.92);--line:rgba(255,255,255,.22)}
 
 /* ---- Khung ---- */
 /* Màn ngang: thanh bên cố định sát trái, cách lề 12px (bằng lề trên); nội dung giãn tới cách thanh cuộn 12px.
    scrollbar-gutter giữ chỗ thanh cuộn để chuyển tab không làm bố cục xê dịch. */
 html{scrollbar-gutter:stable}
 .app{--edge:12px;--sw:250px}
-.side{position:fixed;z-index:20;top:var(--edge);left:var(--edge);width:var(--sw);height:calc(100vh - 2 * var(--edge));height:calc(100dvh - 2 * var(--edge));border-radius:26px;padding:20px 14px;display:flex;flex-direction:column;gap:18px;
-  background:light-dark(rgba(255,255,255,.55),rgba(40,40,44,.5))}
+.side{position:fixed;z-index:20;top:var(--edge);left:var(--edge);width:var(--sw);height:calc(100vh - 2 * var(--edge));height:calc(100dvh - 2 * var(--edge));border-radius:26px;padding:20px 14px;display:flex;flex-direction:column;gap:18px}
+.side .search{background:light-dark(#fff,#1C1C1E);color:light-dark(#1D1D1F,#F5F5F7)}.side .search svg{color:light-dark(#6E6E73,#98989D)}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-weight:700;font-size:20px;letter-spacing:-.02em;color:inherit;text-decoration:none}
 .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(160deg,#1AA0FF,#0060DF);display:grid;place-items:center;color:#fff;flex:none}
 .logo svg{width:19px;height:19px}
@@ -68,12 +69,12 @@ html{scrollbar-gutter:stable}
 .search input{border:0;background:transparent;outline:none;padding:10px 0;width:100%;font-size:16px}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav button{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:10px 12px;border-radius:12px;cursor:pointer;font-weight:500;text-align:left;min-height:44px}
-.nav button svg{width:22px;height:22px;color:var(--accent)}
-.nav button[aria-current=true]{background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12));font-weight:600}
+.nav button svg{width:22px;height:22px}
+.nav button[aria-current=true]{background:rgba(255,255,255,.2);font-weight:600}
 .side .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 4px}
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:11px 20px;font-weight:600;text-decoration:none;cursor:pointer;min-height:44px;background:var(--accent);color:#fff}
 .small{font-size:13px;color:var(--muted);text-align:center}
-main{display:block;min-width:0;margin-left:calc(var(--edge) * 2 + var(--sw));padding:28px var(--edge) 80px 44px}
+main{display:block;min-width:0;margin-left:calc(var(--edge) * 2 + var(--sw));padding:28px var(--edge) 80px 12px}
 
 /* ---- Tab bar điện thoại ---- */
 :root{--spring:cubic-bezier(.34,1.56,.64,1)}
@@ -82,18 +83,19 @@ main{display:block;min-width:0;margin-left:calc(var(--edge) * 2 + var(--sw));pad
 @media (max-width:860px){
   .side{display:none}main{margin-left:0;padding:8px 16px 120px}
   .tabbar{display:flex;position:fixed;z-index:30;left:50%;transform:translateX(-50%);transition:transform .5s var(--spring);touch-action:none;bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));height:64px;border-radius:32px;padding:6px;gap:2px}
-  .tabbar button{position:relative;z-index:1;flex:1;border:0;background:transparent;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:600;cursor:pointer;color:inherit;opacity:.75}
+  .tabbar button{position:relative;z-index:1;flex:1;border:0;background:transparent;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:600;cursor:pointer;color:inherit;opacity:.9}
   .tabbar button svg{width:24px;height:24px}
   .tabbar,.tabbar button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .tabbar button:focus:not(:focus-visible){outline:none}
-  .tabbar button[aria-current=true]{opacity:1;color:var(--accent)}
+  .tabbar button[aria-current=true]{opacity:1}
   .tabbar.press{transform:translateX(-50%) scale(.95);transition-duration:.18s;transition-timing-function:ease-out}
   .tabbar .ind{position:absolute;left:0;top:6px;bottom:6px;width:0;border-radius:26px;pointer-events:none;z-index:0;transition:scale .4s var(--spring)}
-  html .tabbar:not(.drag) .ind.lg-glass{background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.14));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-color:transparent}
+  html .tabbar:not(.drag) .ind.lg-glass{background:rgba(255,255,255,.2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-color:transparent}
   html .tabbar:not(.drag) .ind.lg-glass::before,html .tabbar:not(.drag) .ind.lg-glass::after{display:none}
-  .tabbar.drag .ind{z-index:2;scale:1.08 1.16}
+  /* thấu kính lúc kéo nằm trong thanh kính: không phủ thêm lớp tối */
+  .tabbar.drag .ind{--lg-rgb:255,255,255;--lg-a:.36;--lg-bri:1.1;z-index:2;scale:1.08 1.16}
   .tabbar.drag button{transition:color .15s,opacity .15s}
-  .tabbar.drag button[data-hover]{opacity:1;color:var(--accent)}
+  .tabbar.drag button[data-hover]{opacity:1}
   .tabbar button.pop svg{animation:pop .55s var(--spring)}
   body[data-view=search] .mtop{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding-top:max(16px,env(safe-area-inset-top))}
   body[data-view=search] .mtop h1{margin:0}
@@ -117,6 +119,7 @@ h1{margin:0 0 24px;font-size:clamp(32px,4vw,40px);line-height:1.1;font-weight:70
 /* banner biên tập */
 .feat{--pw:min(640px,calc(var(--W) - 2*var(--peek) - 2*var(--g)));--pw1:min(640px,calc(var(--W) - var(--gut) - var(--peek) - var(--g)))}
 .fcard{position:relative;border:0;border-radius:22px;overflow:hidden;color:#fff;text-align:left;padding:0;cursor:pointer;aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:flex-end}
+.feat .fcard+.fcard{aspect-ratio:auto} /* cao bằng thẻ đầu (thẻ đầu rộng hơn một chút) */
 .fcard .bg{position:absolute;inset:0}
 .fcard .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.55))}
 .fcard .big{position:absolute;right:8%;top:12%;width:34%;height:auto;aspect-ratio:1;border-radius:22%;font-size:clamp(32px,6vw,64px);box-shadow:0 24px 50px rgba(0,0,0,.35);transform:rotate(-6deg)}
@@ -125,7 +128,9 @@ h1{margin:0 0 24px;font-size:clamp(32px,4vw,40px);line-height:1.1;font-weight:70
 @media (max-width:600px){.fcard{aspect-ratio:4/5}.fcard .big{width:46%;right:50%;transform:translateX(50%) rotate(-6deg);top:14%}}
 .tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
 .fcard h3{margin:2px 0 4px;font-size:clamp(22px,2.6vw,30px);line-height:1.12;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
-.fcard p{margin:0;font-size:15px;opacity:.9;max-width:46ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* nhãn và mô tả xám hơn một tông để tên app nổi bật */
+.fcard .tag,.fcard p{color:rgba(255,255,255,.7);opacity:1}
+.fcard p{margin:0;font-size:15px;max-width:46ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .view{border-radius:999px;padding:9px 22px;font-weight:700;font-size:15px;flex:none;min-height:40px;display:grid;place-items:center}
 
 /* danh sách đánh số */
@@ -137,9 +142,9 @@ h1{margin:0 0 24px;font-size:clamp(32px,4vw,40px);line-height:1.1;font-weight:70
   grid-template-columns:var(--pw1);grid-auto-columns:var(--pw);
   scroll-padding-inline-start:calc(var(--peek) + var(--g));padding-right:calc(var(--peek) + var(--g))}
 .page{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,84px);align-content:start;gap:0 28px}
-.pg{position:absolute;z-index:2;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:opacity .2s}
+.pg{position:absolute;z-index:2;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;transition:opacity .2s}
 .pg svg{width:16px;height:16px}
-.pg.prev{left:-42px}.pg.next{right:4px}
+.pg.prev{left:4px}.pg.next{right:4px}
 .pg[disabled]{opacity:0;pointer-events:none}
 @media (max-width:860px){.pg{display:none}}
 @media (min-width:861px) and (hover:hover){.rail.hov .pg{opacity:0}.rail.hov:hover .pg:not([disabled]),.rail.hov .pg:focus-visible{opacity:1}}
@@ -164,7 +169,24 @@ h1{margin:0 0 24px;font-size:clamp(32px,4vw,40px);line-height:1.1;font-weight:70
 /* Màn ngang: thẻ tự giãn cho vừa khít bề ngang khối (không bị cắt mẩu ở mép phải) */
 @media (min-width:861px){.cards{--k:2}}
 @media (min-width:1000px){.cards{--k:3}}
-@media (min-width:1360px){.cards{--k:4}.feat{--g:18px;grid-template-columns:none;grid-auto-columns:calc((100% - 18px) / 2);scroll-padding-inline-start:0;padding-right:var(--gut)}}
+@media (min-width:1360px){.cards{--k:4}}
+/* Biên tập chọn trên màn ngang: thẻ nhỏ bằng nửa bản cũ, mỗi lần xem 2 thẻ (từ 1360px là 4) */
+@media (min-width:861px){
+  .feat{--k:2;
+    --pw:calc((var(--W) - 2*var(--peek) - 2*var(--g) - (var(--k) - 1)*var(--g)) / var(--k));
+    --pw1:calc((var(--W) - var(--gut) - var(--peek) - var(--g) - (var(--k) - 1)*var(--g)) / var(--k))}
+  .fcard{border-radius:18px}
+  .fcard .txt{padding:14px 16px;gap:10px}
+  .fcard .txt>div{min-width:0}
+  .fcard .tag{font-size:11px}
+  .fcard h3{margin:1px 0 2px;font-size:19px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .fcard p{font-size:13px;line-height:1.35}
+  .fcard .big{width:30%;right:17%;top:9%;font-size:34px;box-shadow:0 12px 26px rgba(0,0,0,.35)}
+  .fcard .view{min-height:32px;padding:5px 16px;font-size:14px}
+  .fcard{container-type:inline-size}
+  @container (max-width:330px){.fcard p{-webkit-line-clamp:1}.fcard .big{top:8%;font-size:28px}.fcard h3{font-size:17px}}
+}
+@media (min-width:1360px){.feat{--k:4}}
 @media (min-width:1618px){.cards{--k:5}}
 @media (min-width:1876px){.cards{--k:6}}
 @media (min-width:2140px){.cards{--k:7}}
@@ -212,11 +234,10 @@ footer a{color:var(--muted)}
 html.lock,html.lock body{overflow:hidden}
 .scrim{overscroll-behavior:contain;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:640px){.scrim{align-items:center}}
-.sheet{position:relative;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;border-radius:28px 28px 0 0;
-  background:light-dark(rgba(255,255,255,.82),rgba(30,30,32,.82));color:var(--ink)}
+.sheet{position:relative;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;border-radius:28px 28px 0 0;--ink:#fff}
 @media (min-width:640px){.sheet{border-radius:28px}}
 .sheet .sb{min-height:0;overflow:hidden auto;overscroll-behavior:contain;border-radius:inherit;padding:24px 24px calc(24px + env(safe-area-inset-bottom))}
-.close{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--ink)}
+.close{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;z-index:1;border:0;background:rgba(255,255,255,.2);color:#fff}
 .close svg{width:16px;height:16px}
 .sheet .top{display:flex;gap:16px;align-items:center;padding-right:40px}
 .sheet .icon{width:108px;height:108px;font-size:38px}
@@ -413,7 +434,7 @@ function syncRails(){
 const railRO = new ResizeObserver(() => syncRails());
 function today(){
   const all = [...APPS].sort(byNew);
-  const feats = all.filter(a => a.description).slice(0, 4);
+  const feats = all.filter(a => a.description).slice(0, 8);
   const tags = ["Mới cập nhật", "Nổi bật", "Đáng thử", "Gợi ý"];
   const games = all.filter(a => a.type === "game"), tools = all.filter(a => a.type === "tool");
   const cats = [...new Set(APPS.map(a => a.category).filter(c => c && c !== "Tiện ích"))];
@@ -422,7 +443,7 @@ function today(){
   ${feats.length ? `<section class="sec">${head("Biên tập chọn")}${rail("s-feat", "feat", feats.map((a, i) => `
     <div class="fcard" data-open="${esc(a.id)}" role="button" tabindex="0" aria-label="Xem ${esc(a.title)}">
       <span class="bg" style="${bgOf(a)}"></span>${icon(a, "big")}
-      <span class="txt"><div><span class="tag">${tags[i]} · ${esc(TYPE[a.type])}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}</p></div>
+      <span class="txt"><div><span class="tag">${tags[i] || "Gợi ý"} · ${esc(TYPE[a.type])}</span><h3>${esc(a.title)}</h3><p>${esc(a.description)}</p></div>
       <button class="view lg-glass on-color" data-play="${esc(a.id)}">Mở</button></span></div>`).join(""), "big")}</section>` : ""}
   <section class="sec">${head("Mới cập nhật")}${rail("s-rank", "pages", pages(all), "hov").replace('class="shelf pages"', `class="shelf pages" style="--n:${Math.ceil(all.length / (COLS * 3))}"`)}</section>
   ${games.length ? `<section class="sec">${head("Game đáng chơi", "game")}${rail("s-game", "cards", games.map(cardHTML).join(""), "big over")}</section>` : ""}
@@ -480,7 +501,7 @@ function showDetail(a){
   const el = document.createElement("div");
   el.className = "scrim"; el.id = "sheet";
   el.innerHTML = `<div class="sheet lg-frost" role="dialog" aria-modal="true" aria-label="${esc(a.title)}">
-    <button class="close lg-glass" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <button class="close" data-close aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <div class="sb"><div class="top">${icon(a)}<div><h2>${esc(a.title)}</h2><div class="s">${esc(sub(a))}</div>
       <div class="btns"><button class="cta" data-play="${esc(a.id)}" style="padding:9px 28px">Mở</button><a class="ghost" href="${esc(a.path)}" target="_blank" rel="noopener">Tab mới ↗</a></div></div></div>
     ${a.cover ? `<img src="${esc(a.cover)}" alt="" style="width:100%;border-radius:16px;margin-top:18px;aspect-ratio:16/9;object-fit:cover">` : ""}
@@ -532,7 +553,7 @@ document.addEventListener("click", e => {
   if (r) {
     const el = document.getElementById(r.dataset.rail), d = +r.dataset.dir;
     if (el.classList.contains("pages")) { const i = Math.max(0, Math.min(el.querySelectorAll(".page").length - 1, pageIndex(el) + d)); el.scrollTo({ left: pgTarget(el, i) }); }
-    else if (el.classList.contains("cards")) { const k = +getComputedStyle(el).getPropertyValue("--k") || 1, i = Math.max(0, Math.min(el.children.length - 1, pageIndex(el) + d * k)); el.scrollTo({ left: pgTarget(el, i) }); }
+    else if (el.matches(".cards,.feat")) { const k = +getComputedStyle(el).getPropertyValue("--k") || 1, i = Math.max(0, Math.min(el.children.length - 1, pageIndex(el) + d * k)); el.scrollTo({ left: pgTarget(el, i) }); }
     else el.scrollBy({ left: el.clientWidth * .85 * d });
     return;
   }
@@ -568,9 +589,8 @@ fetch("apps.json", { cache: "no-cache" })
       Nếu bạn đang mở file trực tiếp trên máy, hãy chạy thử bằng một web server, hoặc xem trên GitHub Pages.</div><div style="height:44px"></div>`;
   });
 
-// ---- Liquid Glass: khúc xạ thật trên Chromium (skill liquid-glass-html) ----
+// ---- Liquid Glass: khúc xạ thật trên Chromium (skill liquid-glass-html-v2) ----
 (function(){
-  // --lg-r cho đường sáng viền: chạy trên mọi trình duyệt, cả .lg-frost
   const setR=()=>document.querySelectorAll('.lg-glass,.lg-frost').forEach(el=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
     const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,Math.min(w,h)/2)+'px';
     if(el.style.getPropertyValue('--lg-r')!==r)el.style.setProperty('--lg-r',r);});
@@ -579,28 +599,29 @@ fetch("apps.json", { cache: "no-cache" })
   addEventListener('resize',laterR);laterR();
   const ua=navigator.userAgent;
   const ok=/Chrome\/|Chromium\/|Edg\//.test(ua)&&!/Firefox|FxiOS|CriOS|EdgiOS/.test(ua)&&window.CSS&&CSS.supports('backdrop-filter','url(#x)');
-  if(!ok)return;
-  const NS='http://www.w3.org/2000/svg',REFR=1.3,cache=new Map();let n=0;
-  const sv=document.createElementNS(NS,'svg');sv.setAttribute('aria-hidden','true');
-  sv.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
-  const defs=document.createElementNS(NS,'defs');sv.appendChild(defs);document.body.appendChild(sv);
+  if(!ok)return; // Safari/Firefox: giữ kính mờ CSS
+  const NS='http://www.w3.org/2000/svg',REFR=1.3,BAND=0.4,CAP=47,BULGE=0.18,cache=new Map();let n=0;
+  if(!REFR)return; // hệ số 0: chỉ giữ blur
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');
+  svg.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  const defs=document.createElementNS(NS,'defs');svg.appendChild(defs);document.body.appendChild(svg);
   document.documentElement.classList.add('lg-on');
   function makeMap(w,h,r){const c=document.createElement('canvas');c.width=w;c.height=h;
     const x2=c.getContext('2d'),img=x2.createImageData(w,h),d=img.data,hw=w/2,hh=h/2,m=Math.min(hw,hh);r=Math.min(r,m);
-    const band=Math.max(2,m*.3);
+    const band=Math.max(2,m*BAND);
     for(let y=0;y<h;y++){const py=y+.5-hh,qy=Math.abs(py)-(hh-r),sy=py<0?-1:1;
       for(let x=0;x<w;x++){const px=x+.5-hw,qx=Math.abs(px)-(hw-r),sx=px<0?-1:1;
         const ox=Math.max(qx,0),oy=Math.max(qy,0),ol=Math.hypot(ox,oy),sdf=ol+Math.min(Math.max(qx,qy),0)-r;
         const i=(y*w+x)*4;let dx=0,dy=0;
         if(sdf<0){let nx,ny;if(ol>0){nx=sx*ox/ol;ny=sy*oy/ol}else if(qx>qy){nx=sx;ny=0}else{nx=0;ny=sy}
-          let t=Math.max(0,1+sdf/band);t=t*t*(3-2*t);dx=-nx*t-px/hw*.18;dy=-ny*t-py/hh*.18;}
+          let t=Math.max(0,1+sdf/band);t=t*t*(3-2*t);dx=-nx*t-px/hw*BULGE;dy=-ny*t-py/hh*BULGE;}
         d[i]=Math.max(0,Math.min(255,128+dx*127));d[i+1]=Math.max(0,Math.min(255,128+dy*127));d[i+2]=128;d[i+3]=255;}}
     x2.putImageData(img,0,0);return c.toDataURL();}
   function filterFor(w,h,r){const key=w+'x'+h+'r'+r;if(cache.has(key))return cache.get(key);const id='lgf'+(++n);
     const at=(e,o)=>{for(const k in o)e.setAttribute(k,o[k]);return e};
     const f=at(document.createElementNS(NS,'filter'),{id,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse',x:0,y:0,width:w,height:h,'color-interpolation-filters':'sRGB'});
     f.appendChild(at(document.createElementNS(NS,'feImage'),{href:makeMap(w,h,r),x:0,y:0,width:w,height:h,preserveAspectRatio:'none',result:'m'}));
-    f.appendChild(at(document.createElementNS(NS,'feDisplacementMap'),{in:'SourceGraphic',in2:'m',scale:(Math.min(Math.min(w,h)*.7,48)*REFR).toFixed(1),xChannelSelector:'R',yChannelSelector:'G'}));
+    f.appendChild(at(document.createElementNS(NS,'feDisplacementMap'),{in:'SourceGraphic',in2:'m',scale:(Math.min(Math.min(w,h)*.7,CAP)*REFR).toFixed(1),xChannelSelector:'R',yChannelSelector:'G'}));
     defs.appendChild(f);cache.set(key,id);return id;}
   function scan(){document.querySelectorAll('.lg-glass').forEach(el=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h||w>520||h>320)return;
     const r=Math.min(Math.round(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0),Math.ceil(Math.min(w,h)/2));
